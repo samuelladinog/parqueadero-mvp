@@ -50,6 +50,8 @@ class PagoIntegracionTest {
         jdbc.update("INSERT INTO tarifa (sede_id, nombre, tipo_vehiculo, franja, hora_inicio, hora_fin, valor) VALUES "
                 + "(?, 'Carro diurna', 'CARRO', 'DIURNA', '06:00', '18:00', 10000), "
                 + "(?, 'Carro nocturna', 'CARRO', 'NOCTURNA', '18:00', '06:00', 8000)", sedeId, sedeId);
+        jdbc.update("INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) VALUES (?, 'C01', 'CARRO', 'DISPONIBLE')",
+                sedeId);
 
         registrarIngreso.registrar(sedeId, new AdaptadorCamaraLpr(new ResultadoCamaraLpr("PAG123", 0.95)));
         Cobro cobro = consultarCobro.delDia(sedeId, "PAG123").orElseThrow();
