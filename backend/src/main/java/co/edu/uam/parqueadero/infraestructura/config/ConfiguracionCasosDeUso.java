@@ -3,6 +3,8 @@ package co.edu.uam.parqueadero.infraestructura.config;
 import co.edu.uam.parqueadero.aplicacion.ConsultarCobroServicio;
 import co.edu.uam.parqueadero.aplicacion.GenerarCobroServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarIngresoServicio;
+import co.edu.uam.parqueadero.aplicacion.RegistrarPagoServicio;
+import co.edu.uam.parqueadero.dominio.puertos.RepositorioPagos;
 import co.edu.uam.parqueadero.dominio.clasificacion.ClasificadorVehiculo;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioCobros;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioEventos;
@@ -49,5 +51,11 @@ public class ConfiguracionCasosDeUso {
     @Bean
     public ConsultarCobroServicio consultarCobroServicio(RepositorioCobros cobros, Clock reloj) {
         return new ConsultarCobroServicio(cobros, reloj);
+    }
+
+    @Bean
+    public RegistrarPagoServicio registrarPagoServicio(RepositorioCobros cobros, RepositorioPagos pagos,
+                                                       Clock reloj) {
+        return new RegistrarPagoServicio(cobros, pagos, reloj);
     }
 }

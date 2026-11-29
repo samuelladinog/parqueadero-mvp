@@ -1,5 +1,6 @@
 package co.edu.uam.parqueadero.web;
 
+import co.edu.uam.parqueadero.dominio.excepciones.CobroNoEncontradoException;
 import co.edu.uam.parqueadero.dominio.excepciones.ExcepcionDeDominio;
 import co.edu.uam.parqueadero.dominio.excepciones.LecturaDudosaException;
 import co.edu.uam.parqueadero.dominio.excepciones.SedeNoEncontradaException;
@@ -17,6 +18,11 @@ public class ManejadorErrores {
     @ExceptionHandler(SedeNoEncontradaException.class)
     public ProblemDetail sedeNoEncontrada(SedeNoEncontradaException e) {
         return problema(HttpStatus.NOT_FOUND, "Sede no encontrada", e);
+    }
+
+    @ExceptionHandler(CobroNoEncontradoException.class)
+    public ProblemDetail cobroNoEncontrado(CobroNoEncontradoException e) {
+        return problema(HttpStatus.NOT_FOUND, "Cobro no encontrado", e);
     }
 
     /** 409: el ingreso no se registró; la interfaz debe pedir al operador validar o digitar la placa (HU-03). */

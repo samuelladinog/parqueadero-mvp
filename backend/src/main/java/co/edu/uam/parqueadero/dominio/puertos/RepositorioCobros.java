@@ -10,6 +10,8 @@ public interface RepositorioCobros {
 
     Optional<Cobro> buscar(Placa placa, Long sedeId, LocalDate diaOperativo);
 
+    Optional<Cobro> buscarPorId(Long id);
+
     /** Crea el cobro o actualiza su estado; devuelve el cobro con su id. */
     Cobro guardar(Cobro cobro);
 }
