@@ -1,5 +1,6 @@
 package co.edu.uam.parqueadero.infraestructura.config;
 
+import co.edu.uam.parqueadero.aplicacion.ControlCupos;
 import co.edu.uam.parqueadero.aplicacion.RegistrarIngresoServicio;
 import co.edu.uam.parqueadero.dominio.clasificacion.ClasificadorVehiculo;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioEventos;
@@ -32,7 +33,7 @@ public class ConfiguracionCasosDeUso {
     public RegistrarIngresoServicio registrarIngresoServicio(ClasificadorVehiculo clasificador,
                                                              RepositorioSedes sedes,
                                                              RepositorioEventos eventos,
-                                                             Clock reloj) {
-        return new RegistrarIngresoServicio(clasificador, sedes, eventos, reloj);
+                                                             Clock reloj, ControlCupos controlCupos) {
+        return new RegistrarIngresoServicio(clasificador, sedes, eventos, reloj, controlCupos);
     }
 }
