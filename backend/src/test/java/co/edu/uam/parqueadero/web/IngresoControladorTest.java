@@ -12,6 +12,7 @@ import co.edu.uam.parqueadero.dominio.puertos.LectorPlacas;
 import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
 import co.edu.uam.parqueadero.infraestructura.lector.LectorManual;
 import org.junit.jupiter.api.Test;
+import co.edu.uam.parqueadero.dominio.excepciones.ParqueaderoLlenoException;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -44,7 +45,7 @@ class IngresoControladorTest {
     private RegistrarIngresoServicio registrarIngreso;
 
     private static final EventoAcceso EVENTO = new EventoAcceso(7L, 1L, Placa.de("ABC123"), TipoVehiculo.CARRO,
-            TipoEvento.INGRESO, 95.0, false, LocalDateTime.of(2026, 11, 26, 10, 0));
+            TipoEvento.INGRESO, 95.0, false, LocalDateTime.of(2026, 11, 26, 10, 0), 10L);
 
     @Test
     void registraDesdeLaCamaraUsandoElAdaptador() throws Exception {
@@ -123,5 +124,18 @@ class IngresoControladorTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(registrarIngreso);
+    }
+
+    @Test
+    void parqueaderoLlenoResponde422() throws Exception {
+        when(registrarIngreso.registrar(eq(1L), any()))
+                .thenThrow(new ParqueaderoLlenoException(TipoVehiculo.CARRO));
+
+        mvc.perform(post("/api/sedes/1/ingresos/manual").with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"placa\": \"ABC123\"}"))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.detail").value(
+                        "LLENO: No hay cupos disponibles para CARRO"));
     }
 }

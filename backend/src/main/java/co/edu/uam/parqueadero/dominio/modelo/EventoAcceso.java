@@ -3,8 +3,8 @@ package co.edu.uam.parqueadero.dominio.modelo;
 import java.time.LocalDateTime;
 
 /**
- * Registro de un ingreso o una salida de un vehículo en una sede.
- * El id es nulo hasta que el evento se guarda.
+ * Registro de un ingreso o salida de un vehiculo.
+ * El id es nulo hasta que se guarda el evento.
  */
 public record EventoAcceso(
         Long id,
@@ -14,15 +14,23 @@ public record EventoAcceso(
         TipoEvento tipo,
         double confianza,
         boolean lecturaManual,
-        LocalDateTime fechaHora) {
+        LocalDateTime fechaHora,
+        Long cupoId) {
 
-    public static EventoAcceso ingreso(Sede sede, Placa placa, TipoVehiculo tipoVehiculo,
-                                       LecturaPlaca lectura, LocalDateTime fechaHora) {
-        return new EventoAcceso(null, sede.id(), placa, tipoVehiculo, TipoEvento.INGRESO,
-                lectura.confianza(), lectura.manual(), fechaHora);
+    public static EventoAcceso ingreso(Sede sede, Placa placa,
+                                       TipoVehiculo tipoVehiculo,
+                                       LecturaPlaca lectura,
+                                       LocalDateTime fechaHora,
+                                       Long cupoId) {
+        return new EventoAcceso(null, sede.id(), placa,
+                tipoVehiculo, TipoEvento.INGRESO,
+                lectura.confianza(), lectura.manual(),
+                fechaHora, cupoId);
     }
 
     public EventoAcceso conId(Long nuevoId) {
-        return new EventoAcceso(nuevoId, sedeId, placa, tipoVehiculo, tipo, confianza, lecturaManual, fechaHora);
+        return new EventoAcceso(nuevoId, sedeId, placa,
+                tipoVehiculo, tipo, confianza,
+                lecturaManual, fechaHora, cupoId);
     }
 }

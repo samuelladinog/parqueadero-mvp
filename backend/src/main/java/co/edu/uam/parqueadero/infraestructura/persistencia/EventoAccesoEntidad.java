@@ -32,6 +32,9 @@ public class EventoAccesoEntidad {
     @Column(name = "sede_id", nullable = false)
     private Long sedeId;
 
+    @Column(name = "cupo_id")
+    private Long cupoId;
+
     @Column(nullable = false, length = 15)
     private String placa;
 
@@ -63,6 +66,7 @@ public class EventoAccesoEntidad {
         EventoAccesoEntidad entidad = new EventoAccesoEntidad();
         entidad.id = evento.id();
         entidad.sedeId = evento.sedeId();
+        entidad.cupoId = evento.cupoId();
         entidad.placa = evento.placa().valor();
         entidad.tipoVehiculo = evento.tipoVehiculo();
         entidad.tipo = evento.tipo();
@@ -75,6 +79,6 @@ public class EventoAccesoEntidad {
 
     EventoAcceso aDominio() {
         return new EventoAcceso(id, sedeId, Placa.de(placa), tipoVehiculo, tipo,
-                confianza.doubleValue(), lecturaManual, fechaHora);
+                confianza.doubleValue(), lecturaManual, fechaHora, cupoId);
     }
 }
