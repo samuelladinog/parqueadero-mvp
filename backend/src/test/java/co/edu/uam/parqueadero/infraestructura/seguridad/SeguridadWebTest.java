@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -101,6 +102,22 @@ class SeguridadWebTest {
         mvc.perform(get("/api/auth/yo").with(httpBasic("operador@ejemplo.test", "otra-clave")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.title").value("No autenticado"));
+    }
+
+    @Test
+    void claveIncorrectaDesdeCurlPideCredencialesBasic() throws Exception {
+        mvc.perform(get("/api/auth/yo").with(httpBasic("operador@ejemplo.test", "otra-clave")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("WWW-Authenticate", "Basic realm=\"Parqueadero\""));
+    }
+
+    @Test
+    void claveIncorrectaDesdeElFrontendNoAbreLaVentanaDelNavegador() throws Exception {
+        mvc.perform(get("/api/auth/yo").header("X-Requested-With", "XMLHttpRequest")
+                        .with(httpBasic("operador@ejemplo.test", "otra-clave")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().doesNotExist("WWW-Authenticate"))
                 .andExpect(jsonPath("$.title").value("No autenticado"));
     }
 

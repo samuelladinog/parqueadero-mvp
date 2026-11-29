@@ -34,7 +34,8 @@ function guardarCredenciales(valor) {
 let credenciales = credencialesGuardadas()
 
 async function peticion(ruta, { metodo = 'GET', cuerpo, autorizacion = credenciales } = {}) {
-  const cabeceras = { Accept: 'application/json' }
+  // X-Requested-With evita que el navegador abra su propia ventana de usuario y clave ante un 401.
+  const cabeceras = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
   if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json'
   if (autorizacion) cabeceras.Authorization = `Basic ${autorizacion}`
 
