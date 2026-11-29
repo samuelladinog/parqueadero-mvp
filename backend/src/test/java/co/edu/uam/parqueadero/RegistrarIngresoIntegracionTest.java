@@ -7,6 +7,7 @@ import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
 import co.edu.uam.parqueadero.infraestructura.lector.LectorValidadoPorOperador;
 import co.edu.uam.parqueadero.infraestructura.lector.ResultadoCamaraLpr;
 import org.junit.jupiter.api.Test;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,11 +38,18 @@ class RegistrarIngresoIntegracionTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @Autowired
+    private EntityManager entityManager;
+
     @Test
     void guardaElIngresoEnLaBaseDeDatos() {
         Long sedeId = jdbc.queryForObject(
                 "INSERT INTO sede (nombre, direccion, umbral_confianza) VALUES ('Sede prueba', 'Calle 1', 85.00) RETURNING id",
                 Long.class);
+
+        Long cupoId = jdbc.queryForObject(
+                "INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) VALUES (?, 'C01', 'CARRO', 'DISPONIBLE') RETURNING id",
+                Long.class, sedeId);
 
         EventoAcceso evento = registrarIngreso.registrar(sedeId,
                 new AdaptadorCamaraLpr(new ResultadoCamaraLpr("abc 123", 0.95)));
@@ -52,6 +60,16 @@ class RegistrarIngresoIntegracionTest {
         assertThat(fila.get("tipo_vehiculo")).isEqualTo(TipoVehiculo.CARRO.name());
         assertThat(fila.get("lectura_manual")).isEqualTo(false);
         assertThat(fila.get("sede_id")).isEqualTo(sedeId);
+        assertThat(fila.get("cupo_id")).isEqualTo(cupoId);
+        assertThat(evento.cupoId()).isEqualTo(cupoId);
+
+        entityManager.flush();
+
+        String estado = jdbc.queryForObject(
+                "SELECT estado FROM cupo WHERE id = ?",
+                String.class, cupoId);
+
+        assertThat(estado).isEqualTo("OCUPADO");
         // La cámara entrega score 0.95 (escala 0 a 1); el adaptador lo guarda en la escala 0 a 100 del esquema.
         assertThat((BigDecimal) fila.get("confianza")).isEqualByComparingTo(new BigDecimal("95.00"));
     }
@@ -61,6 +79,8 @@ class RegistrarIngresoIntegracionTest {
         Long sedeId = jdbc.queryForObject(
                 "INSERT INTO sede (nombre, direccion, umbral_confianza) VALUES ('Sede prueba', 'Calle 1', 85.00) RETURNING id",
                 Long.class);
+        jdbc.update("INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) VALUES (?, 'C01', 'CARRO', 'DISPONIBLE')",
+                sedeId);
 
         EventoAcceso evento = registrarIngreso.registrar(sedeId,
                 new LectorValidadoPorOperador("ABC128", "ABC123", 40.0));

@@ -4,7 +4,8 @@ import java.time.LocalDateTime;
 
 /**
  * Registro de un ingreso o una salida de un vehículo en una sede.
- * El id es nulo hasta que el evento se guarda. La observación deja rastro de las acciones manuales.
+ * El id es nulo hasta que el evento se guarda. La observación deja rastro de las acciones manuales
+ * y el cupo indica dónde quedó parqueado el vehículo (nulo en las salidas).
  */
 public record EventoAcceso(
         Long id,
@@ -15,16 +16,17 @@ public record EventoAcceso(
         double confianza,
         boolean lecturaManual,
         String observacion,
-        LocalDateTime fechaHora) {
+        LocalDateTime fechaHora,
+        Long cupoId) {
 
     public static EventoAcceso ingreso(Sede sede, Placa placa, TipoVehiculo tipoVehiculo,
-                                       LecturaPlaca lectura, LocalDateTime fechaHora) {
+                                       LecturaPlaca lectura, LocalDateTime fechaHora, Long cupoId) {
         return new EventoAcceso(null, sede.id(), placa, tipoVehiculo, TipoEvento.INGRESO,
-                lectura.confianza(), lectura.manual(), lectura.observacion(), fechaHora);
+                lectura.confianza(), lectura.manual(), lectura.observacion(), fechaHora, cupoId);
     }
 
     public EventoAcceso conId(Long nuevoId) {
         return new EventoAcceso(nuevoId, sedeId, placa, tipoVehiculo, tipo, confianza, lecturaManual,
-                observacion, fechaHora);
+                observacion, fechaHora, cupoId);
     }
 }
