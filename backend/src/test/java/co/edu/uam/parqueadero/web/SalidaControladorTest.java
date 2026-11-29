@@ -38,7 +38,7 @@ class SalidaControladorTest {
     @Test
     void conPagoLaBarreraAbreYDevuelveElEvento() throws Exception {
         var evento = new EventoAcceso(9L, 1L, Placa.de("ABC123"), TipoVehiculo.CARRO, TipoEvento.SALIDA, 95.0, false,
-                null, LocalDateTime.of(2026, 11, 26, 14, 0));
+                null, LocalDateTime.of(2026, 11, 26, 14, 0), 7L);
         when(registrarSalida.registrar(eq(1L), any())).thenReturn(new RegistrarSalidaServicio.Resultado(
                 new DecisionBarrera(true, "ABRE: pago registrado"), Placa.de("ABC123"), Optional.of(evento)));
 

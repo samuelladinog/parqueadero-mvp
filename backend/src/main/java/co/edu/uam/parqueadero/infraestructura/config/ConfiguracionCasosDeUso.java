@@ -7,6 +7,7 @@ import co.edu.uam.parqueadero.aplicacion.RegistrarIngresoServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarPagoServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarSalidaServicio;
 import co.edu.uam.parqueadero.dominio.puertos.ConsultaCobros;
+import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioPagos;
 import co.edu.uam.parqueadero.dominio.clasificacion.ClasificadorVehiculo;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioCobros;
@@ -60,8 +61,9 @@ public class ConfiguracionCasosDeUso {
     @Bean
     public RegistrarSalidaServicio registrarSalidaServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes,
                                                            ConsultaCobros cobros, RepositorioEventos eventos,
+                                                           ConsultaEventos historial, ControlCupos controlCupos,
                                                            Clock reloj) {
-        return new RegistrarSalidaServicio(clasificador, sedes, cobros, eventos, reloj);
+        return new RegistrarSalidaServicio(clasificador, sedes, cobros, eventos, historial, controlCupos, reloj);
     }
 
     @Bean

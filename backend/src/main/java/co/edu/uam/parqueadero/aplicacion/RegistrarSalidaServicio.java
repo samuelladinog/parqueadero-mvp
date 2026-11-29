@@ -10,7 +10,9 @@ import co.edu.uam.parqueadero.dominio.modelo.LecturaPlaca;
 import co.edu.uam.parqueadero.dominio.modelo.Placa;
 import co.edu.uam.parqueadero.dominio.modelo.Sede;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
+import co.edu.uam.parqueadero.dominio.modelo.TipoEvento;
 import co.edu.uam.parqueadero.dominio.puertos.ConsultaCobros;
+import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.LectorPlacas;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioSedes;
@@ -25,10 +27,11 @@ import java.util.Optional;
  * <ul>
  *     <li>Usa los mismos lectores que el ingreso (cámara, digitación o validación del operador).</li>
  *     <li>Si la placa tiene un cobro pendiente, la barrera no abre y se informa el motivo; no se registra nada.</li>
- *     <li>Si abre, registra el evento SALIDA. Con el pase vigente el vehículo puede volver a entrar sin cobro nuevo
+ *     <li>Si abre, libera el cupo que ocupaba el vehículo (HU-04) y registra el evento SALIDA con ese cupo. Con el pase vigente el vehículo puede volver a entrar sin cobro nuevo
  *         (RN-05, lo garantiza la generación del cobro).</li>
  * </ul>
- * Solo depende de {@link ConsultaCobros}: el carril de salida no puede modificar cobros ni tarifas.
+ * Solo depende de {@link ConsultaCobros} y {@link ConsultaEventos}: el carril de salida no puede modificar
+ * cobros, tarifas ni el historial de eventos.
  */
 public class RegistrarSalidaServicio {
 
@@ -36,14 +39,19 @@ public class RegistrarSalidaServicio {
     private final RepositorioSedes sedes;
     private final ConsultaCobros cobros;
     private final RepositorioEventos eventos;
+    private final ConsultaEventos historial;
+    private final ControlCupos controlCupos;
     private final Clock reloj;
 
     public RegistrarSalidaServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes, ConsultaCobros cobros,
-                                   RepositorioEventos eventos, Clock reloj) {
+                                   RepositorioEventos eventos, ConsultaEventos historial, ControlCupos controlCupos,
+                                   Clock reloj) {
         this.clasificador = clasificador;
         this.sedes = sedes;
         this.cobros = cobros;
         this.eventos = eventos;
+        this.historial = historial;
+        this.controlCupos = controlCupos;
         this.reloj = reloj;
     }
 
@@ -65,8 +73,20 @@ public class RegistrarSalidaServicio {
         if (!decision.abre()) {
             return new Resultado(decision, placa, Optional.empty());
         }
-        EventoAcceso salida = eventos.guardar(EventoAcceso.salida(sede, placa, tipo, lectura, ahora));
+        Long cupoLiberado = liberarCupoOcupado(placa, sede.id());
+        EventoAcceso salida = eventos.guardar(EventoAcceso.salida(sede, placa, tipo, lectura, ahora, cupoLiberado));
         return new Resultado(decision, placa, Optional.of(salida));
+    }
+
+    /**
+     * Si el último evento de la placa es un ingreso con cupo, ese cupo sigue ocupado por el vehículo y se libera.
+     * Si ya había salido (o entró sin cupo), no hay nada que liberar.
+     */
+    private Long liberarCupoOcupado(Placa placa, Long sedeId) {
+        return historial.ultimoEvento(placa, sedeId)
+                .filter(evento -> evento.tipo() == TipoEvento.INGRESO && evento.cupoId() != null)
+                .map(evento -> controlCupos.liberarCupo(evento.cupoId()).getId())
+                .orElse(null);
     }
 
     /** @param salida el evento SALIDA registrado, vacío si la barrera no abrió */

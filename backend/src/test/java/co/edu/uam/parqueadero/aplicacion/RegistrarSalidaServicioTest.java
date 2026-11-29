@@ -3,11 +3,14 @@ package co.edu.uam.parqueadero.aplicacion;
 import co.edu.uam.parqueadero.dominio.clasificacion.ClasificadorVehiculo;
 import co.edu.uam.parqueadero.dominio.cobro.Cobro;
 import co.edu.uam.parqueadero.dominio.excepciones.LecturaDudosaException;
+import co.edu.uam.parqueadero.dominio.modelo.Cupo;
+import co.edu.uam.parqueadero.dominio.modelo.EstadoCupo;
 import co.edu.uam.parqueadero.dominio.modelo.EventoAcceso;
 import co.edu.uam.parqueadero.dominio.modelo.Placa;
 import co.edu.uam.parqueadero.dominio.modelo.Sede;
 import co.edu.uam.parqueadero.dominio.modelo.TipoEvento;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
+import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioSedes;
 import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
@@ -26,6 +29,10 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 class RegistrarSalidaServicioTest {
 
@@ -42,14 +49,24 @@ class RegistrarSalidaServicioTest {
         eventos.add(conId);
         return conId;
     };
+    private final ConsultaEventos historial = (placa, sedeId) -> eventos.stream()
+            .filter(e -> e.placa().equals(placa) && e.sedeId().equals(sedeId))
+            .reduce((primero, ultimo) -> ultimo);
+    private final ControlCupos controlCupos = mock(ControlCupos.class);
     private final RepositorioSedes sedes = id -> id.equals(SEDE.id()) ? Optional.of(SEDE) : Optional.empty();
 
     private final RegistrarSalidaServicio salida = new RegistrarSalidaServicio(
-            ClasificadorVehiculo.conReglasColombianas(), sedes, cobros, repoEventos, RELOJ);
+            ClasificadorVehiculo.conReglasColombianas(), sedes, cobros, repoEventos, historial, controlCupos, RELOJ);
     private final RegistrarPagoServicio caja = new RegistrarPagoServicio(cobros, pagos, RELOJ);
 
     private Cobro cobroPendiente(String placa, LocalDateTime ingreso) {
         return cobros.guardar(Cobro.pendiente(Placa.de(placa), SEDE.id(), 1L, new BigDecimal("10000"), ingreso));
+    }
+
+    /** Simula que el vehículo entró antes y quedó en el cupo indicado. */
+    private void entroEnElCupo(String placa, Long cupoId) {
+        repoEventos.guardar(new EventoAcceso(null, SEDE.id(), Placa.de(placa), TipoVehiculo.CARRO, TipoEvento.INGRESO,
+                95.0, false, null, HOY_10AM, cupoId));
     }
 
     private static AdaptadorCamaraLpr camara(String placa) {
@@ -141,5 +158,45 @@ class RegistrarSalidaServicioTest {
     void lecturaDudosaPideValidacion() {
         assertThatThrownBy(() -> salida.registrar(SEDE.id(), new AdaptadorCamaraLpr(new ResultadoCamaraLpr("ABC123", 0.40))))
                 .isInstanceOf(LecturaDudosaException.class);
+    }
+
+    @Test
+    @DisplayName("HU-04: al salir con la barrera abierta se libera el cupo que ocupaba el vehículo")
+    void alSalirLiberaElCupo() {
+        entroEnElCupo("ABC123", 7L);
+        Cobro cobro = cobroPendiente("ABC123", HOY_10AM);
+        caja.pagarEnEfectivo(SEDE.id(), cobro.id(), null);
+        when(controlCupos.liberarCupo(7L)).thenReturn(new Cupo(7L, SEDE.id(), "C01", TipoVehiculo.CARRO,
+                EstadoCupo.DISPONIBLE));
+
+        var resultado = salida.registrar(SEDE.id(), camara("ABC123"));
+
+        verify(controlCupos).liberarCupo(7L);
+        assertThat(resultado.salida()).hasValueSatisfying(e -> assertThat(e.cupoId()).isEqualTo(7L));
+    }
+
+    @Test
+    @DisplayName("HU-04: si la barrera no abre, el cupo sigue ocupado")
+    void sinPagoNoLiberaElCupo() {
+        entroEnElCupo("ABC123", 7L);
+        cobroPendiente("ABC123", HOY_10AM);
+
+        salida.registrar(SEDE.id(), camara("ABC123"));
+
+        verifyNoInteractions(controlCupos);
+    }
+
+    @Test
+    @DisplayName("HU-04: una segunda salida seguida no intenta liberar otra vez el cupo")
+    void segundaSalidaNoLiberaDosVeces() {
+        entroEnElCupo("XYZ98B", 3L);
+        when(controlCupos.liberarCupo(3L)).thenReturn(new Cupo(3L, SEDE.id(), "M01", TipoVehiculo.MOTO,
+                EstadoCupo.DISPONIBLE));
+
+        salida.registrar(SEDE.id(), camara("XYZ98B"));
+        var segunda = salida.registrar(SEDE.id(), camara("XYZ98B"));
+
+        verify(controlCupos).liberarCupo(3L);
+        assertThat(segunda.salida()).hasValueSatisfying(e -> assertThat(e.cupoId()).isNull());
     }
 }

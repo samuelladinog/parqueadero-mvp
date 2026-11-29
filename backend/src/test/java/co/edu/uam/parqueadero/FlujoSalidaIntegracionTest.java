@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Escenarios de la demo contra PostgreSQL: el carro entra, intenta salir sin pagar (no abre), paga,
- * sale (abre) y vuelve a entrar sin cobro nuevo.
+ * sale (abre, libera el cupo) y vuelve a entrar sin cobro nuevo ocupando otra vez el cupo.
  */
 @SpringBootTest
 @Transactional
@@ -53,17 +53,26 @@ class FlujoSalidaIntegracionTest {
         jdbc.update("INSERT INTO tarifa (sede_id, nombre, tipo_vehiculo, franja, hora_inicio, hora_fin, valor) VALUES "
                 + "(?, 'Carro diurna', 'CARRO', 'DIURNA', '06:00', '18:00', 10000), "
                 + "(?, 'Carro nocturna', 'CARRO', 'NOCTURNA', '18:00', '06:00', 8000)", sedeId, sedeId);
+        // Un solo cupo: si la salida no lo liberara, el reingreso fallaría con LLENO.
+        Long cupoId = jdbc.queryForObject("INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) "
+                + "VALUES (?, 'C01', 'CARRO', 'DISPONIBLE') RETURNING id", Long.class, sedeId);
         var camara = new AdaptadorCamaraLpr(new ResultadoCamaraLpr("SAL123", 0.95));
 
         ingreso.registrar(sedeId, camara);
         var sinPagar = salida.registrar(sedeId, camara);
         caja.pagarEnEfectivo(sedeId, consultarCobro.delDia(sedeId, "SAL123").orElseThrow().id(), null);
         var pagado = salida.registrar(sedeId, new LectorManual("SAL123"));
+        entityManager.flush();
+        String cupoTrasSalir = jdbc.queryForObject("SELECT estado FROM cupo WHERE id = ?", String.class, cupoId);
         ingreso.registrar(sedeId, camara);
         entityManager.flush();
 
         assertThat(sinPagar.decision().abre()).isFalse();
         assertThat(pagado.decision().abre()).isTrue();
+        assertThat(pagado.salida()).hasValueSatisfying(e -> assertThat(e.cupoId()).isEqualTo(cupoId));
+        assertThat(cupoTrasSalir).isEqualTo("DISPONIBLE");
+        assertThat(jdbc.queryForObject("SELECT estado FROM cupo WHERE id = ?", String.class, cupoId))
+                .isEqualTo("OCUPADO");
         Integer cobros = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM cobro WHERE placa = 'SAL123' AND sede_id = ?", Integer.class, sedeId);
         Integer salidas = jdbc.queryForObject(
