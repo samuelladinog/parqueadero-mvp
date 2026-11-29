@@ -1,5 +1,6 @@
 package co.edu.uam.parqueadero.aplicacion;
 
+import co.edu.uam.parqueadero.dominio.excepciones.TarifaInvalidaException;
 import co.edu.uam.parqueadero.dominio.modelo.FranjaTarifaria;
 import co.edu.uam.parqueadero.dominio.modelo.Tarifa;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
@@ -41,9 +42,9 @@ class AdministrarTarifasServicioTest {
     @Test
     void rechazaNocturnaMayorOIgualALaDiurna() {
         guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(TarifaInvalidaException.class,
                 () -> guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "12000"));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(TarifaInvalidaException.class,
                 () -> guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "10000"));
     }
 
@@ -51,7 +52,7 @@ class AdministrarTarifasServicioTest {
     void rechazaBajarDiurnaPorDebajoDeNocturna() {
         guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
         guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "8000");
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(TarifaInvalidaException.class,
                 () -> guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "7000"));
     }
 
@@ -64,9 +65,9 @@ class AdministrarTarifasServicioTest {
 
     @Test
     void rechazaValoresNegativosYOtraHoraIgual() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(TarifaInvalidaException.class,
                 () -> guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "-1"));
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(TarifaInvalidaException.class,
                 () -> servicio.configurar(1L, TipoVehiculo.CARRO, FranjaTarifaria.DIURNA,
                         "Carro", LocalTime.NOON, LocalTime.NOON, BigDecimal.TEN));
     }
@@ -79,6 +80,50 @@ class AdministrarTarifasServicioTest {
         assertEquals(0, servicio.listar(1L).getFirst().valor().compareTo(new BigDecimal("11000")));
     }
 
+    @Test
+    void buscarPorHoraDeDiaSeleccionaCarroDiurna() {
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "8000");
+        assertEquals(FranjaTarifaria.DIURNA,
+                servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(10, 0))
+                        .orElseThrow().franja());
+        assertEquals(FranjaTarifaria.NOCTURNA,
+                servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(18, 0))
+                        .orElseThrow().franja());
+    }
+
+    @Test
+    void buscarPorHoraReconoceNocturnaDespuesDeMedianoche() {
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "8000");
+        assertEquals(FranjaTarifaria.NOCTURNA,
+                servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(3, 0))
+                        .orElseThrow().franja());
+        assertEquals(FranjaTarifaria.NOCTURNA,
+                servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(5, 59))
+                        .orElseThrow().franja());
+        assertEquals(FranjaTarifaria.DIURNA,
+                servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(6, 0))
+                        .orElseThrow().franja());
+    }
+
+    @Test
+    void buscarPorHoraSinTarifasDevuelveVacio() {
+        assertTrue(servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.NOON).isEmpty());
+    }
+
+    @Test
+    void buscarPorHoraRechazaHoraNula() {
+        assertThrows(TarifaInvalidaException.class,
+                () -> servicio.buscarPorHora(1L, TipoVehiculo.CARRO, null));
+    }
+
+    @Test
+    void noConfundeTarifaDeMotoConCarro() {
+        guardar(TipoVehiculo.MOTO, FranjaTarifaria.DIURNA, "0");
+        assertTrue(servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(10, 0)).isEmpty());
+    }
+
     static class RepositorioEnMemoria implements RepositorioTarifas {
         private final List<Tarifa> registros = new ArrayList<>();
         private long siguienteId = 1;
@@ -86,6 +131,17 @@ class AdministrarTarifasServicioTest {
         public Optional<Tarifa> buscarActiva(Long sedeId, TipoVehiculo tipo, FranjaTarifaria franja) {
             return registros.stream().filter(t -> t.sedeId().equals(sedeId)
                     && t.tipoVehiculo() == tipo && t.franja() == franja && t.activa()).findFirst();
+        }
+        @Override
+        public Optional<Tarifa> buscarPorHora(Long sedeId, TipoVehiculo tipo, LocalTime hora) {
+            List<Tarifa> coincidentes = registros.stream()
+                    .filter(t -> t.sedeId().equals(sedeId) && t.tipoVehiculo() == tipo)
+                    .filter(Tarifa::activa)
+                    .filter(t -> t.aplicaEn(hora))
+                    .toList();
+            if (coincidentes.size() > 1)
+                throw new TarifaInvalidaException("Tarifas superpuestas");
+            return coincidentes.stream().findFirst();
         }
         @Override
         public List<Tarifa> listarPorSede(Long sedeId) {
