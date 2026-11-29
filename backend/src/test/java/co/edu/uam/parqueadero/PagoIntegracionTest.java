@@ -6,6 +6,8 @@ import co.edu.uam.parqueadero.aplicacion.RegistrarPagoServicio;
 import co.edu.uam.parqueadero.dominio.cobro.Cobro;
 import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
 import co.edu.uam.parqueadero.infraestructura.lector.ResultadoCamaraLpr;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,6 +39,9 @@ class PagoIntegracionTest {
     @Autowired
     private JdbcTemplate jdbc;
 
+    @PersistenceContext
+    private EntityManager entityManager;
+
     @Test
     void elCarroEntraYPagaUnaSolaVez() {
         Long sedeId = jdbc.queryForObject(
@@ -54,6 +59,9 @@ class PagoIntegracionTest {
 
         assertThat(primero.nuevo()).isTrue();
         assertThat(repetido.nuevo()).isFalse();
+        // La prueba corre en una sola transacción: se fuerza a Hibernate a escribir el UPDATE del cobro
+        // para leer con SQL lo mismo que quedaría guardado al hacer commit.
+        entityManager.flush();
         Map<String, Object> fila = jdbc.queryForMap(
                 "SELECT c.estado, COUNT(p.id) AS pagos, MAX(p.pase_valido_hasta) AS pase FROM cobro c "
                         + "LEFT JOIN pago p ON p.cobro_id = c.id WHERE c.id = ? GROUP BY c.estado", cobro.id());
