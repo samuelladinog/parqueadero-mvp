@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react'
+import { cerrarSesion, perfilActual } from './api/cliente'
+import InicioSesion from './paginas/InicioSesion'
+import CarrilEntrada from './paginas/CarrilEntrada'
+import Pendiente from './paginas/Pendiente'
+
+// Secciones del sistema y los roles que pueden verlas (HU-06).
+const SECCIONES = [
+  { id: 'entrada', titulo: 'Carril de entrada', roles: ['OPERADOR', 'ADMIN'] },
+  { id: 'salida', titulo: 'Carril de salida', roles: ['OPERADOR', 'ADMIN'], historia: 'HU-09' },
+  { id: 'caja', titulo: 'Caja', roles: ['OPERADOR', 'ADMIN'], historia: 'HU-08' },
+  { id: 'tarifas', titulo: 'Tarifas', roles: ['ADMIN'], historia: 'HU-05' },
+  { id: 'consultas', titulo: 'Consultas', roles: ['ADMIN'], historia: 'HU-10' },
+]
+
+export default function App() {
+  const [perfil, setPerfil] = useState(null)
+  const [cargando, setCargando] = useState(true)
+  const [seccion, setSeccion] = useState('entrada')
+
+  useEffect(() => {
+    perfilActual().then((p) => {
+      setPerfil(p)
+      setCargando(false)
+    })
+  }, [])
+
+  if (cargando) return <main className="centrado"><p className="secundario">Cargando…</p></main>
+  if (!perfil) return <InicioSesion alIniciar={setPerfil} />
+
+  const visibles = SECCIONES.filter((s) => s.roles.includes(perfil.rol))
+  const actual = visibles.find((s) => s.id === seccion) ?? visibles[0]
+
+  function salir() {
+    cerrarSesion()
+    setPerfil(null)
+  }
+
+  return (
+    <div className="aplicacion">
+      <header className="barra">
+        <strong className="marca">Parqueadero MVP</strong>
+        <nav className="menu">
+          {visibles.map((s) => (
+            <button key={s.id} className={s.id === actual.id ? 'activo' : ''} onClick={() => setSeccion(s.id)}>
+              {s.titulo}
+            </button>
+          ))}
+        </nav>
+        <div className="usuario">
+          <span>{perfil.nombre} · <em>{perfil.rol}</em></span>
+          <button className="boton-enlace" onClick={salir}>Salir</button>
+        </div>
+      </header>
+
+      <main className="contenido">
+        {actual.id === 'entrada'
+          ? <CarrilEntrada />
+          : <Pendiente titulo={actual.titulo} historia={actual.historia} />}
+      </main>
+    </div>
+  )
+}
