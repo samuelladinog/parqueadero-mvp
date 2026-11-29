@@ -36,9 +36,25 @@ class RegistrarIngresoServicioTest {
     private static final Sede SEDE = new Sede(1L, "Sede centro", 85.0);
 
     private final EventosEnMemoria eventos = new EventosEnMemoria();
+    private final CobrosEnMemoria cobros = new CobrosEnMemoria();
     private final RepositorioSedes sedes = id -> id.equals(SEDE.id()) ? Optional.of(SEDE) : Optional.empty();
-    private final RegistrarIngresoServicio servicio =
-            new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, RELOJ);
+    private final GenerarCobroServicio generarCobro =
+            new GenerarCobroServicio(TarifasEnMemoria.deDemo(SEDE.id()), cobros);
+    private final RegistrarIngresoServicio servicio = new RegistrarIngresoServicio(
+            ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, generarCobro, RELOJ);
+
+    @Test
+    @DisplayName("HU-07: el primer ingreso del día genera un cobro PENDIENTE; la lectura dudosa no genera nada")
+    void elIngresoGeneraElCobroDelDia() {
+        servicio.registrar(1L, camara("ABC123", 0.95));
+        assertThatThrownBy(() -> servicio.registrar(1L, camara("XYZ789", 0.40)))
+                .isInstanceOf(LecturaDudosaException.class);
+
+        assertThat(cobros.guardados).singleElement().satisfies(cobro -> {
+            assertThat(cobro.placa()).isEqualTo(Placa.de("ABC123"));
+            assertThat(cobro.estado().nombre()).isEqualTo("PENDIENTE");
+        });
+    }
 
     @Test
     @DisplayName("Éxito: 'abc 123' con confianza 0.95 registra un INGRESO de ABC123 con fecha, hora y sede")
