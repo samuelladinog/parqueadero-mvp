@@ -86,9 +86,7 @@ class RegistrarIngresoIntegracionTest {
 
     @Test
     void guardaLaLecturaValidadaPorElOperadorConSuObservacion() {
-        Long sedeId = jdbc.queryForObject(
-                "INSERT INTO sede (nombre, direccion, umbral_confianza) VALUES ('Sede prueba', 'Calle 1', 85.00) RETURNING id",
-                Long.class);
+        Long sedeId = crearSedeConTarifas();
 
         EventoAcceso evento = registrarIngreso.registrar(sedeId,
                 new LectorValidadoPorOperador("ABC128", "ABC123", 40.0));

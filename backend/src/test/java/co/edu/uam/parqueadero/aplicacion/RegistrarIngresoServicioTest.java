@@ -162,8 +162,8 @@ class RegistrarIngresoServicioTest {
     void elUmbralSeConfiguraPorSede() {
         Sede sedeExigente = new Sede(2L, "Sede norte", 99.0);
         RepositorioSedes dosSedes = id -> id.equals(2L) ? Optional.of(sedeExigente) : sedes.buscarPorId(id);
-        RegistrarIngresoServicio conDosSedes =
-                new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, RELOJ);
+        RegistrarIngresoServicio conDosSedes = new RegistrarIngresoServicio(
+                ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, generarCobro, RELOJ);
 
         assertThat(conDosSedes.registrar(1L, camara("ABC123", 0.95)).lecturaManual()).isFalse();
         assertThatThrownBy(() -> conDosSedes.registrar(2L, camara("ABC123", 0.95)))
