@@ -4,6 +4,8 @@ import co.edu.uam.parqueadero.aplicacion.ConsultarCobroServicio;
 import co.edu.uam.parqueadero.aplicacion.GenerarCobroServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarIngresoServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarPagoServicio;
+import co.edu.uam.parqueadero.aplicacion.RegistrarSalidaServicio;
+import co.edu.uam.parqueadero.dominio.puertos.ConsultaCobros;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioPagos;
 import co.edu.uam.parqueadero.dominio.clasificacion.ClasificadorVehiculo;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioCobros;
@@ -51,6 +53,14 @@ public class ConfiguracionCasosDeUso {
     @Bean
     public ConsultarCobroServicio consultarCobroServicio(RepositorioCobros cobros, Clock reloj) {
         return new ConsultarCobroServicio(cobros, reloj);
+    }
+
+    /** El carril de salida recibe solo la consulta de cobros, no el repositorio completo. */
+    @Bean
+    public RegistrarSalidaServicio registrarSalidaServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes,
+                                                           ConsultaCobros cobros, RepositorioEventos eventos,
+                                                           Clock reloj) {
+        return new RegistrarSalidaServicio(clasificador, sedes, cobros, eventos, reloj);
     }
 
     @Bean

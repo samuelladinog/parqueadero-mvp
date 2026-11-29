@@ -23,6 +23,12 @@ public record EventoAcceso(
                 lectura.confianza(), lectura.manual(), lectura.observacion(), fechaHora);
     }
 
+    public static EventoAcceso salida(Sede sede, Placa placa, TipoVehiculo tipoVehiculo,
+                                      LecturaPlaca lectura, LocalDateTime fechaHora) {
+        return new EventoAcceso(null, sede.id(), placa, tipoVehiculo, TipoEvento.SALIDA,
+                lectura.confianza(), lectura.manual(), lectura.observacion(), fechaHora);
+    }
+
     public EventoAcceso conId(Long nuevoId) {
         return new EventoAcceso(nuevoId, sedeId, placa, tipoVehiculo, tipo, confianza, lecturaManual,
                 observacion, fechaHora);

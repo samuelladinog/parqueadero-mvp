@@ -1,14 +1,13 @@
 package co.edu.uam.parqueadero.dominio.puertos;
 
 import co.edu.uam.parqueadero.dominio.cobro.Cobro;
-import co.edu.uam.parqueadero.dominio.modelo.Placa;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
-public interface RepositorioCobros {
-
-    Optional<Cobro> buscar(Placa placa, Long sedeId, LocalDate diaOperativo);
+/**
+ * Lectura y escritura de cobros. Quien solo necesita consultar depende de {@link ConsultaCobros}.
+ */
+public interface RepositorioCobros extends ConsultaCobros {
 
     Optional<Cobro> buscarPorId(Long id);
 
