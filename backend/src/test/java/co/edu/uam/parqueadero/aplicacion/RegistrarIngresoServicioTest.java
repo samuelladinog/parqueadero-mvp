@@ -16,8 +16,13 @@ import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
 import co.edu.uam.parqueadero.infraestructura.lector.LectorManual;
 import co.edu.uam.parqueadero.infraestructura.lector.LectorValidadoPorOperador;
 import co.edu.uam.parqueadero.infraestructura.lector.ResultadoCamaraLpr;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import co.edu.uam.parqueadero.dominio.modelo.Cupo;
+import co.edu.uam.parqueadero.dominio.modelo.EstadoCupo;
+import co.edu.uam.parqueadero.dominio.excepciones.ParqueaderoLlenoException;
+import static org.mockito.Mockito.*;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -41,8 +46,15 @@ class RegistrarIngresoServicioTest {
     private final RepositorioSedes sedes = id -> id.equals(SEDE.id()) ? Optional.of(SEDE) : Optional.empty();
     private final GenerarCobroServicio generarCobro =
             new GenerarCobroServicio(TarifasEnMemoria.deDemo(SEDE.id()), cobros);
+    private final ControlCupos controlCupos = mock(ControlCupos.class);
     private final RegistrarIngresoServicio servicio = new RegistrarIngresoServicio(
-            ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, generarCobro, RELOJ);
+            ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, generarCobro, RELOJ, controlCupos);
+
+    @BeforeEach
+    void hayCuposDisponibles() {
+        when(controlCupos.asignarCupo(anyLong(), any()))
+                .thenAnswer(i -> new Cupo(10L, i.getArgument(0), "C01", i.getArgument(1), EstadoCupo.OCUPADO));
+    }
 
     @Test
     @DisplayName("HU-07: el primer ingreso del día genera un cobro PENDIENTE; la lectura dudosa no genera nada")
@@ -60,9 +72,12 @@ class RegistrarIngresoServicioTest {
     @Test
     @DisplayName("Éxito: 'abc 123' con confianza 0.95 registra un INGRESO de ABC123 con fecha, hora y sede")
     void registraIngresoConConfianzaSuficiente() {
+        when(controlCupos.asignarCupo(1L, TipoVehiculo.CARRO))
+                .thenReturn(new Cupo(10L, 1L, "C01", TipoVehiculo.CARRO, EstadoCupo.OCUPADO));
         EventoAcceso evento = servicio.registrar(1L, camara("abc 123", 0.95));
 
         assertThat(evento.id()).isNotNull();
+        assertThat(evento.cupoId()).isEqualTo(10L);
         assertThat(evento.placa()).isEqualTo(Placa.de("ABC123"));
         assertThat(evento.tipo()).isEqualTo(TipoEvento.INGRESO);
         assertThat(evento.tipoVehiculo()).isEqualTo(TipoVehiculo.CARRO);
@@ -76,6 +91,8 @@ class RegistrarIngresoServicioTest {
     @Test
     @DisplayName("Una confianza exactamente igual al umbral también se acepta")
     void aceptaConfianzaIgualAlUmbral() {
+        when(controlCupos.asignarCupo(1L, TipoVehiculo.MOTO))
+                .thenReturn(new Cupo(20L, 1L, "M01", TipoVehiculo.MOTO, EstadoCupo.OCUPADO));
         EventoAcceso evento = servicio.registrar(1L, camara("XYZ98B", 0.85));
 
         assertThat(evento.tipoVehiculo()).isEqualTo(TipoVehiculo.MOTO);
@@ -110,6 +127,8 @@ class RegistrarIngresoServicioTest {
     @Test
     @DisplayName("El lector manual es intercambiable con la cámara y marca la lectura como manual")
     void aceptaLectorManual() {
+        when(controlCupos.asignarCupo(1L, TipoVehiculo.CARRO))
+                .thenReturn(new Cupo(10L, 1L, "C01", TipoVehiculo.CARRO, EstadoCupo.OCUPADO));
         EventoAcceso evento = servicio.registrar(1L, new LectorManual("abc-123"));
 
         assertThat(evento.placa()).isEqualTo(Placa.de("ABC123"));
@@ -122,6 +141,27 @@ class RegistrarIngresoServicioTest {
     void rechazaSedeInexistente() {
         assertThatThrownBy(() -> servicio.registrar(99L, camara("ABC123", 0.95)))
                 .isInstanceOf(SedeNoEncontradaException.class);
+    }
+
+    @Test
+    void rechazaIngresoCuandoNoHayCupos() {
+        when(controlCupos.asignarCupo(1L, TipoVehiculo.CARRO))
+                .thenThrow(new ParqueaderoLlenoException(TipoVehiculo.CARRO));
+
+        assertThatThrownBy(() -> servicio.registrar(1L, camara("ABC123", 0.95)))
+                .isInstanceOf(ParqueaderoLlenoException.class)
+                .hasMessageContaining("LLENO");
+
+        assertThat(eventos.guardados).isEmpty();
+    }
+
+    @Test
+    void lecturaDudosaNoOcupaCupo() {
+        assertThatThrownBy(() -> servicio.registrar(1L, camara("ABC123", 0.40)))
+                .isInstanceOf(LecturaDudosaException.class);
+
+        verifyNoInteractions(controlCupos);
+        assertThat(eventos.guardados).isEmpty();
     }
 
     @Test
@@ -162,8 +202,8 @@ class RegistrarIngresoServicioTest {
     void elUmbralSeConfiguraPorSede() {
         Sede sedeExigente = new Sede(2L, "Sede norte", 99.0);
         RepositorioSedes dosSedes = id -> id.equals(2L) ? Optional.of(sedeExigente) : sedes.buscarPorId(id);
-        RegistrarIngresoServicio conDosSedes = new RegistrarIngresoServicio(
-                ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, generarCobro, RELOJ);
+        RegistrarIngresoServicio conDosSedes =
+                new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, generarCobro, RELOJ, controlCupos);
 
         assertThat(conDosSedes.registrar(1L, camara("ABC123", 0.95)).lecturaManual()).isFalse();
         assertThatThrownBy(() -> conDosSedes.registrar(2L, camara("ABC123", 0.95)))
