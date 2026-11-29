@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "cupo")
-public class CupoEntity {
+public class CupoEntidad {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,10 +28,10 @@ public class CupoEntity {
     @Column(nullable = false, length = 20)
     private EstadoCupo estado;
 
-    protected CupoEntity() {
+    protected CupoEntidad() {
     }
 
-    public CupoEntity(Cupo cupo) {
+    public CupoEntidad(Cupo cupo) {
         this.id = cupo.getId();
         this.sedeId = cupo.getSedeId();
         this.codigo = cupo.getCodigo();

@@ -1,5 +1,8 @@
 package co.edu.uam.parqueadero.dominio.modelo;
 
+import co.edu.uam.parqueadero.dominio.excepciones.CupoNoDisponibleException;
+import co.edu.uam.parqueadero.dominio.excepciones.CupoNoOcupadoException;
+
 import java.util.Objects;
 
 public class Cupo {
@@ -26,9 +29,7 @@ public class Cupo {
 
     public void ocupar() {
         if (!estaDisponible()) {
-            throw new IllegalStateException(
-                "El cupo no está disponible"
-            );
+            throw new CupoNoDisponibleException();
         }
 
         estado = EstadoCupo.OCUPADO;
@@ -36,9 +37,7 @@ public class Cupo {
 
     public void liberar() {
         if (estado != EstadoCupo.OCUPADO) {
-            throw new IllegalStateException(
-                "El cupo no está ocupado"
-            );
+            throw new CupoNoOcupadoException();
         }
 
         estado = EstadoCupo.DISPONIBLE;

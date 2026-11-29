@@ -5,7 +5,7 @@ import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
 
 import java.util.Optional;
 
-public interface CupoRepository {
+public interface RepositorioCupos {
 
     Optional<Cupo> buscarDisponible(
         Long sedeId, TipoVehiculo tipoVehiculo

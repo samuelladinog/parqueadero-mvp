@@ -3,8 +3,11 @@ package co.edu.uam.parqueadero.aplicacion;
 import co.edu.uam.parqueadero.dominio.modelo.Cupo;
 import co.edu.uam.parqueadero.dominio.modelo.EstadoCupo;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
-import co.edu.uam.parqueadero.dominio.puertos.CupoRepository;
+import co.edu.uam.parqueadero.dominio.puertos.RepositorioCupos;
 import co.edu.uam.parqueadero.dominio.excepciones.ParqueaderoLlenoException;
+import co.edu.uam.parqueadero.dominio.excepciones.CupoNoEncontradoException;
+
+
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -161,8 +164,21 @@ class ControlCuposTest {
         );
     }
 
+
+
+    @Test
+    void noDebeLiberarUnCupoInexistente() {
+
+        CupoNoEncontradoException excepcion = assertThrows(
+            CupoNoEncontradoException.class,
+            () -> controlCupos.liberarCupo(999L)
+        );
+
+        assertTrue(excepcion.getMessage().contains("999"));
+    }
+
     private static class RepositorioEnMemoria
-            implements CupoRepository {
+            implements RepositorioCupos {
 
         private final List<Cupo> cupos = new ArrayList<>();
 
@@ -209,3 +225,5 @@ class ControlCuposTest {
         }
     }
 }
+
+

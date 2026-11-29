@@ -10,11 +10,11 @@ import org.springframework.data.jpa.repository.Lock;
 
 import java.util.Optional;
 
-public interface CupoJpaRepository
-        extends JpaRepository<CupoEntity, Long> {
+public interface RepositorioCuposJpa
+        extends JpaRepository<CupoEntidad, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<CupoEntity>
+    Optional<CupoEntidad>
         findFirstBySedeIdAndTipoVehiculoAndEstadoOrderByIdAsc(
             Long sedeId,
             TipoVehiculo tipoVehiculo,
@@ -29,5 +29,5 @@ public interface CupoJpaRepository
 
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    Optional<CupoEntity> findById(Long id);
+    Optional<CupoEntidad> findById(Long id);
 }

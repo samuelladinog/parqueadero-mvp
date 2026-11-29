@@ -3,18 +3,18 @@ package co.edu.uam.parqueadero.infraestructura.persistencia;
 import co.edu.uam.parqueadero.dominio.modelo.Cupo;
 import co.edu.uam.parqueadero.dominio.modelo.EstadoCupo;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
-import co.edu.uam.parqueadero.dominio.puertos.CupoRepository;
+import co.edu.uam.parqueadero.dominio.puertos.RepositorioCupos;
 
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-public class CupoRepositoryAdapter implements CupoRepository {
+public class AdaptadorRepositorioCupos implements RepositorioCupos {
 
-    private final CupoJpaRepository jpaRepository;
+    private final RepositorioCuposJpa jpaRepository;
 
-    public CupoRepositoryAdapter(CupoJpaRepository jpaRepository) {
+    public AdaptadorRepositorioCupos(RepositorioCuposJpa jpaRepository) {
         this.jpaRepository = jpaRepository;
     }
 
@@ -28,13 +28,13 @@ public class CupoRepositoryAdapter implements CupoRepository {
                 tipoVehiculo,
                 EstadoCupo.DISPONIBLE
             )
-            .map(CupoEntity::aDominio);
+            .map(CupoEntidad::aDominio);
     }
 
     @Override
     public Optional<Cupo> buscarPorId(Long id) {
         return jpaRepository.findById(id)
-            .map(CupoEntity::aDominio);
+            .map(CupoEntidad::aDominio);
     }
 
     @Override
@@ -50,7 +50,7 @@ public class CupoRepositoryAdapter implements CupoRepository {
 
     @Override
     public Cupo guardar(Cupo cupo) {
-        CupoEntity entidad = new CupoEntity(cupo);
+        CupoEntidad entidad = new CupoEntidad(cupo);
 
         return jpaRepository.save(entidad).aDominio();
     }
