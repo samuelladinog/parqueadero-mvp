@@ -1,10 +1,10 @@
 # Sprint 1 – Un vehículo entra
 
-**Periodo de referencia:** 26 y 27 de noviembre de 2026.
+**Periodo del Sprint 1 en GitHub Projects:** 24 al 26 de noviembre de 2026.
 **Scrum Master:** Juan Gómez · **Product Owner:** Samuel Ladino · **Desarrollo:** Miguel Castrillón. Los tres participan en el desarrollo.
 **Backlog comprometido:** HU-01 a HU-06, 27 puntos.
-**Corte del informe:** noche del 27 de noviembre, según el estado verificable de GitHub.
-**Nota:** Samuel indicó que el Sprint 1 está cerrado. Los acuerdos de la reunión de review y retrospectiva aún deben ser confirmados por el equipo; no se presentan como reuniones realizadas.
+**Corte de seguimiento:** noche del 27 de noviembre; el corte es posterior al periodo del sprint y no cambia sus fechas.
+**Nota:** Samuel indicó que el Sprint 1 está cerrado. El tablero lo sitúa del 24 al 26 de noviembre; como el Sprint 0 aparece documentado del 23 al 25, se debe confirmar con el equipo el solapamiento de fechas. Los acuerdos de review y retrospectiva aún están pendientes de validar; no se presentan como reuniones realizadas.
 
 ## Objetivo del sprint
 
@@ -38,21 +38,20 @@ El criterio para contar puntos terminados en este informe es **historia integrad
 
 | Corte | Puntos al inicio | Puntos terminados acumulados | Puntos pendientes |
 |---|---:|---:|---:|
-| 26/11, inicio | 27 | 0 | 27 |
+| 24/11, inicio | 27 | 0 | 27 |
+| 24/11, cierre | 27 | 0 | 27 |
+| 25/11, cierre | 27 | 0 | 27 |
 | 26/11, cierre | 27 | 8 (HU-02) | 19 |
-| 27/11, cierre | 27 | 8 | 19 |
 
 ![Burndown del Sprint 1](../evidencias/burndown-sprint-1.png)
 
 **Método:** se restan del total comprometido los puntos de historias integradas al final de cada fecha. La línea ideal es una referencia visual; la línea real se obtuvo de los PR y su estado de merge. El gráfico no demuestra que se hayan realizado las ceremonias Scrum.
 
-
-**Evidencia de GitHub Projects Insights:** se configuró una gráfica personalizada llamada "Sprint 1 - Seguimiento de puntos", filtrada por las seis historias del Sprint 1 y utilizando la suma del campo `Estimacion (pts)`. Para el periodo del 26 al 27 de noviembre, la gráfica muestra 8 puntos completados y 19 pendientes.
+**Evidencia de GitHub Projects Insights:** se configuró una gráfica personalizada "Sprint 1 - Seguimiento de puntos", filtrada por las seis historias del Sprint 1 y utilizando la suma del campo `Estimacion (pts)`. La evidencia corresponde al periodo del 24 al 26 de noviembre de 2026, según las fechas configuradas en GitHub Projects. La gráfica muestra 8 puntos completados y 19 pendientes.
 
 ![Seguimiento del Sprint 1 en GitHub Projects Insights](../evidencias/insights-sprint-1.png)
 
-Esta gráfica corresponde al seguimiento histórico del tablero. El burndown de puntos pendientes se presenta por separado en la sección anterior.
-
+La gráfica de Insights muestra puntos abiertos y completados. El burndown de puntos pendientes se presenta por separado arriba.
 
 ## Sprint review – balance del cierre
 
@@ -72,7 +71,7 @@ Esta gráfica corresponde al seguimiento histórico del tablero. El burndown de 
 
 ### Qué debemos mejorar
 
-- El alcance de 27 puntos resultó difícil de integrar en un sprint de dos días.
+- El alcance de 27 puntos resultó difícil de integrar durante el periodo del 24 al 26 de noviembre.
 - Varias historias dependen de otras y abrieron PR sin poder demostrar todavía el flujo completo.
 - Debemos coordinar antes los contratos entre ingreso, roles, cupos, tarifas y cobros.
 
@@ -90,4 +89,4 @@ Esta gráfica corresponde al seguimiento histórico del tablero. El burndown de 
 
 El backlog inicial del Sprint 2 reúne HU-07 (5 puntos), HU-08 (3), HU-09 (3) y HU-10 (3): **14 puntos**. Hay además **19 puntos del Sprint 1 todavía no integrados** a este corte. Samuel, como Product Owner, debe decidir qué trabajo pendiente se arrastra y con qué prioridad, sin marcarlo retrospectivamente como terminado.
 
-**Pendientes de documentación Scrum:** registrar asistentes y acuerdos reales de la review/retro; actualizar la tabla de iteraciones una vez se acuerde el alcance del Sprint 2.
+**Pendientes de documentación Scrum:** confirmar con el equipo los asistentes y acuerdos reales de la review y retrospectiva, validar el solapamiento de fechas entre Sprint 0 y Sprint 1, y completar la tabla de iteraciones tras acordar el alcance del Sprint 2.
