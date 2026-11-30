@@ -3,6 +3,7 @@ package co.edu.uam.parqueadero.web;
 import co.edu.uam.parqueadero.aplicacion.RegistrarPagoServicio;
 import co.edu.uam.parqueadero.dominio.cobro.MedioPago;
 import co.edu.uam.parqueadero.dominio.cobro.Pago;
+import co.edu.uam.parqueadero.dominio.excepciones.ClaveIdempotenciaEnUsoException;
 import co.edu.uam.parqueadero.dominio.excepciones.CobroNoEncontradoException;
 import co.edu.uam.parqueadero.dominio.excepciones.TransicionCobroInvalidaException;
 import org.junit.jupiter.api.Test;
@@ -77,5 +78,16 @@ class PagoControladorTest {
         mvc.perform(post("/api/sedes/1/cobros/7/pago").with(csrf()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail").value("No se puede pagar un cobro en estado ANULADO"));
+    }
+
+    @Test
+    void unaClaveUsadaEnOtroCobroResponde409() throws Exception {
+        when(registrarPago.pagarEnEfectivo(eq(1L), eq(8L), any()))
+                .thenThrow(new ClaveIdempotenciaEnUsoException("caja-1-0001", 7L));
+
+        mvc.perform(post("/api/sedes/1/cobros/8/pago").with(csrf())
+                        .contentType("application/json").content("{\"claveIdempotencia\": \"caja-1-0001\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Clave de idempotencia en uso"));
     }
 }

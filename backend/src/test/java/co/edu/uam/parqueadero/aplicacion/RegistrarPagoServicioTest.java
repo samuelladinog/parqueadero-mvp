@@ -3,6 +3,7 @@ package co.edu.uam.parqueadero.aplicacion;
 import co.edu.uam.parqueadero.dominio.cobro.Cobro;
 import co.edu.uam.parqueadero.dominio.cobro.EstadoCobro;
 import co.edu.uam.parqueadero.dominio.cobro.MedioPago;
+import co.edu.uam.parqueadero.dominio.excepciones.ClaveIdempotenciaEnUsoException;
 import co.edu.uam.parqueadero.dominio.excepciones.CobroNoEncontradoException;
 import co.edu.uam.parqueadero.dominio.excepciones.TransicionCobroInvalidaException;
 import co.edu.uam.parqueadero.dominio.modelo.Placa;
@@ -46,6 +47,21 @@ class RegistrarPagoServicioTest {
         assertThat(resultado.pago().fechaPago()).isEqualTo(LocalDateTime.of(2026, 11, 26, 11, 0));
         assertThat(resultado.pago().paseValidoHasta()).isEqualTo(LocalDateTime.of(2026, 11, 27, 5, 59, 59));
         assertThat(cobros.buscarPorId(cobro.id()).orElseThrow().estado()).isSameAs(EstadoCobro.PAGADO);
+    }
+
+    @Test
+    @DisplayName("Error: reutilizar la clave de un pago para otro cobro se rechaza y no paga el segundo cobro")
+    void mismaClaveEnOtroCobroSeRechaza() {
+        Cobro primero = cobroPendiente();
+        Cobro otro = cobros.guardar(Cobro.pendiente(Placa.de("XYZ789"), SEDE, 1L, new BigDecimal("10000"),
+                LocalDateTime.of(2026, 11, 26, 10, 30)));
+        servicio.pagarEnEfectivo(SEDE, primero.id(), "caja-1-0001");
+
+        assertThatThrownBy(() -> servicio.pagarEnEfectivo(SEDE, otro.id(), "caja-1-0001"))
+                .isInstanceOf(ClaveIdempotenciaEnUsoException.class)
+                .hasMessageContaining("ya se usó para pagar el cobro " + primero.id());
+        assertThat(cobros.buscarPorId(otro.id()).orElseThrow().estado()).isSameAs(EstadoCobro.PENDIENTE);
+        assertThat(pagos.guardados).hasSize(1);
     }
 
     @Test

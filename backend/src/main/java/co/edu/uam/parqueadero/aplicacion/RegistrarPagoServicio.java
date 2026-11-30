@@ -2,6 +2,7 @@ package co.edu.uam.parqueadero.aplicacion;
 
 import co.edu.uam.parqueadero.dominio.cobro.Cobro;
 import co.edu.uam.parqueadero.dominio.cobro.Pago;
+import co.edu.uam.parqueadero.dominio.excepciones.ClaveIdempotenciaEnUsoException;
 import co.edu.uam.parqueadero.dominio.excepciones.CobroNoEncontradoException;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioCobros;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioPagos;
@@ -39,6 +40,10 @@ public class RegistrarPagoServicio {
 
         Optional<Pago> mismaSolicitud = pagos.buscarPorClave(clave);
         if (mismaSolicitud.isPresent()) {
+            // La misma clave solo repite la MISMA operación; con otro cobro es un error del cliente.
+            if (!mismaSolicitud.get().cobroId().equals(cobroId)) {
+                throw new ClaveIdempotenciaEnUsoException(clave, mismaSolicitud.get().cobroId());
+            }
             return new Resultado(mismaSolicitud.get(), false);
         }
 
