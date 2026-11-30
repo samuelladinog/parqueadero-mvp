@@ -54,3 +54,6 @@ jobs:
 
       - name: Ejecutar las pruebas automatizadas
         run: ./mvnw test
+
+      - name: Verificar la documentacion del codigo (Javadoc)
+        run: ./mvnw -q javadoc:javadoc

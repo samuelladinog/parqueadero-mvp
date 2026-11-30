@@ -14,6 +14,11 @@ public class RepositorioSedesJpa implements RepositorioSedes {
 
     private final SedeJpaRepositorio jpa;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jpa repositorio Spring Data de sedes
+     */
     public RepositorioSedesJpa(SedeJpaRepositorio jpa) {
         this.jpa = jpa;
     }

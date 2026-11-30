@@ -19,6 +19,7 @@ import java.time.ZoneId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias de HU-08: pago en efectivo, pase vigente e idempotencia. */
 class RegistrarPagoServicioTest {
 
     private static final Long SEDE = 1L;

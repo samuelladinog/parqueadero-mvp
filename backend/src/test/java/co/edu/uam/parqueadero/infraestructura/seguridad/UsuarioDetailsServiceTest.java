@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/** Pruebas unitarias de la carga de usuarios por correo para Spring Security. */
 class UsuarioDetailsServiceTest {
 
     @Test

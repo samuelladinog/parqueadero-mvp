@@ -16,6 +16,11 @@ public class ConsultaEventosJpa implements ConsultaEventos {
 
     private final EventoAccesoJpaRepositorio jpa;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jpa repositorio Spring Data de eventos
+     */
     public ConsultaEventosJpa(EventoAccesoJpaRepositorio jpa) {
         this.jpa = jpa;
     }

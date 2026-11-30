@@ -25,6 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** Pruebas del controlador de pagos: 201 al pagar, 200 si ya estaba pagado y errores 404, 409 y 422. */
 @WebMvcTest(PagoControlador.class)
 @WithMockUser
 class PagoControladorTest {

@@ -22,10 +22,22 @@ public class CobroControlador {
 
     private final ConsultarCobroServicio consultarCobro;
 
+    /**
+     * Crea el controlador.
+     *
+     * @param consultarCobro consulta del cobro del día
+     */
     public CobroControlador(ConsultarCobroServicio consultarCobro) {
         this.consultarCobro = consultarCobro;
     }
 
+    /**
+     * Cobro del día operativo de una placa (para la caja).
+     *
+     * @param sedeId sede
+     * @param placa placa
+     * @return 200 con el cobro, o 204 si la placa no tiene cobro hoy
+     */
     @GetMapping("/hoy")
     public ResponseEntity<CobroRespuesta> delDia(@PathVariable Long sedeId, @RequestParam String placa) {
         return consultarCobro.delDia(sedeId, placa)
@@ -47,10 +59,29 @@ public class CobroControlador {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    /**
+     * Cobro que ve la caja.
+     *
+     * @param id identificador
+     * @param placa placa
+     * @param sedeId sede
+     * @param tarifaId tarifa aplicada
+     * @param diaOperativo día operativo
+     * @param valor valor en pesos
+     * @param estado estado del cobro
+     * @param permiteSalida si con este cobro la barrera abre
+     * @param fechaCreacion momento en que se generó
+     */
     public record CobroRespuesta(Long id, String placa, Long sedeId, Long tarifaId, LocalDate diaOperativo,
                                  BigDecimal valor, String estado, boolean permiteSalida,
                                  LocalDateTime fechaCreacion) {
 
+        /**
+         * Convierte el cobro del dominio.
+         *
+         * @param cobro cobro del dominio
+         * @return la respuesta
+         */
         static CobroRespuesta desde(Cobro cobro) {
             return new CobroRespuesta(cobro.id(), cobro.placa().valor(), cobro.sedeId(), cobro.tarifaId(),
                     cobro.diaOperativo(), cobro.valor(), cobro.estado().nombre(), cobro.permiteSalida(),

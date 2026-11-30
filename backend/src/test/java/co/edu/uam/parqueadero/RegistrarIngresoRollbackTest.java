@@ -13,6 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/** Prueba contra PostgreSQL: si falla el registro del evento, el cupo y el cobro se revierten. */
 @SpringBootTest
 @EnabledIfEnvironmentVariable(named = "DB_URL", matches = ".+")
 class RegistrarIngresoRollbackTest {

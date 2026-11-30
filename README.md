@@ -119,6 +119,14 @@ cd backend
 ./mvnw test
 ```
 
+Documentación del código (Javadoc en español de todas las clases y métodos públicos):
+
+```bash
+./mvnw javadoc:javadoc      # genera backend/target/reports/apidocs/index.html
+```
+
+El CI también genera el Javadoc con validación estricta: si una clase o un método queda sin documentar, falla.
+
 Las pruebas unitarias corren siempre. Las de integración usan PostgreSQL y solo corren cuando existe la variable
 `DB_URL` (el CI la define con su servicio de PostgreSQL).
 

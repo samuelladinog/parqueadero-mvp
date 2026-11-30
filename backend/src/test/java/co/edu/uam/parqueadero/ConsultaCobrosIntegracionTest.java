@@ -15,6 +15,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/** Pruebas contra PostgreSQL de HU-10: filtros de la consulta de cobros. */
 @SpringBootTest
 @Transactional
 @EnabledIfEnvironmentVariable(named = "DB_URL", matches = ".+")

@@ -10,10 +10,16 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
+/** Implementa el puerto {@link RepositorioTarifas} con Spring Data JPA. */
 @Repository
 public class RepositorioTarifasJpa implements RepositorioTarifas {
     private final TarifaJpaRepositorio jpa;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jpa repositorio Spring Data de tarifas
+     */
     public RepositorioTarifasJpa(TarifaJpaRepositorio jpa) { this.jpa = jpa; }
 
     @Override

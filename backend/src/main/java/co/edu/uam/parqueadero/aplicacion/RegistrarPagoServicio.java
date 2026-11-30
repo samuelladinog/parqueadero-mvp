@@ -28,13 +28,28 @@ public class RegistrarPagoServicio {
     private final RepositorioPagos pagos;
     private final Clock reloj;
 
+    /**
+     * Crea el caso de uso de pago.
+     *
+     * @param cobros puerto de cobros
+     * @param pagos puerto de pagos
+     * @param reloj reloj para la fecha del pago y el fin del pase
+     */
     public RegistrarPagoServicio(RepositorioCobros cobros, RepositorioPagos pagos, Clock reloj) {
         this.cobros = cobros;
         this.pagos = pagos;
         this.reloj = reloj;
     }
 
-    /** @param claveIdempotencia la que envía la caja; si es nula se usa una por cobro */
+    /**
+     * Registra el pago en efectivo de un cobro. Es idempotente: repetir la misma clave, o pagar un cobro ya pagado,
+     * devuelve el pago existente sin crear otro.
+     *
+     * @param sedeId identificador de la sede
+     * @param cobroId identificador del cobro
+     * @param claveIdempotencia la que envía la caja; si es nula se usa una por cobro
+     * @return el pago y si es nuevo
+     */
     @Transactional
     public Resultado pagarEnEfectivo(Long sedeId, Long cobroId, String claveIdempotencia) {
         String clave = claveIdempotencia == null || claveIdempotencia.isBlank()
@@ -66,7 +81,12 @@ public class RegistrarPagoServicio {
         return new Resultado(pago, true);
     }
 
-    /** @param nuevo false cuando el cobro ya estaba pagado y no se registró nada */
+    /**
+     * Resultado del pago.
+     *
+     * @param pago pago registrado, o el que ya existía
+     * @param nuevo false cuando el cobro ya estaba pagado y no se registró nada
+     */
     public record Resultado(Pago pago, boolean nuevo) {
     }
 }

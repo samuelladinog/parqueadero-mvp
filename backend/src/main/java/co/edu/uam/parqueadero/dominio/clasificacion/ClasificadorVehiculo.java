@@ -14,6 +14,11 @@ public class ClasificadorVehiculo {
 
     private final List<ReglaClasificacion> reglas;
 
+    /**
+     * Crea el clasificador con un conjunto de reglas.
+     *
+     * @param reglas estrategias que reconocen cada tipo de placa
+     */
     public ClasificadorVehiculo(List<ReglaClasificacion> reglas) {
         if (reglas == null || reglas.isEmpty()) {
             throw new IllegalArgumentException("El clasificador necesita al menos una regla");
@@ -21,11 +26,18 @@ public class ClasificadorVehiculo {
         this.reglas = List.copyOf(reglas);
     }
 
-    /** Clasificador con las reglas colombianas de carro y moto. */
+    /** {@return clasificador con las reglas colombianas de carro y moto} */
     public static ClasificadorVehiculo conReglasColombianas() {
         return new ClasificadorVehiculo(List.of(ReglaPorFormato.CARRO, ReglaPorFormato.MOTO));
     }
 
+    /**
+     * Determina el tipo de vehículo aplicando la primera regla que reconozca la placa.
+     *
+     * @param placa placa normalizada
+     * @return carro o moto
+     * @throws VehiculoNoClasificableException si ninguna regla reconoce el formato
+     */
     public TipoVehiculo clasificar(Placa placa) {
         return reglas.stream()
                 .filter(regla -> regla.aplicaA(placa))

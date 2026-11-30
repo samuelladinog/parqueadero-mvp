@@ -8,5 +8,10 @@ import co.edu.uam.parqueadero.dominio.modelo.LecturaPlaca;
  */
 public interface LectorPlacas {
 
+    /**
+     * Lee una placa.
+     *
+     * @return la lectura con el texto leído y su confianza
+     */
     LecturaPlaca leer();
 }

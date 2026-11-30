@@ -31,10 +31,20 @@ public class UsuarioEntidad {
     @Column(name = "activo", nullable = false)
     private boolean activo;
 
+    /** Constructor requerido por JPA. */
     protected UsuarioEntidad() {
         // Requerido por JPA.
     }
 
+    /**
+     * Crea un usuario.
+     *
+     * @param nombre nombre visible
+     * @param correo correo con el que inicia sesión
+     * @param passwordHash contraseña cifrada con BCrypt
+     * @param rol ADMIN u OPERADOR
+     * @param activo si puede iniciar sesión
+     */
     public UsuarioEntidad(String nombre, String correo, String passwordHash, String rol, boolean activo) {
         this.nombre = nombre;
         this.correo = correo;
@@ -43,10 +53,16 @@ public class UsuarioEntidad {
         this.activo = activo;
     }
 
+    /** {@return identificador del usuario} */
     public Long getId() { return id; }
+    /** {@return nombre visible} */
     public String getNombre() { return nombre; }
+    /** {@return correo de inicio de sesión} */
     public String getCorreo() { return correo; }
+    /** {@return contraseña cifrada con BCrypt} */
     public String getPasswordHash() { return passwordHash; }
+    /** {@return ADMIN u OPERADOR} */
     public String getRol() { return rol; }
+    /** {@return {@code true} si puede iniciar sesión} */
     public boolean isActivo() { return activo; }
 }

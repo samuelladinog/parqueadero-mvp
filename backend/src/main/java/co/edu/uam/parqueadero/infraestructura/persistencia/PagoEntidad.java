@@ -44,10 +44,17 @@ public class PagoEntidad {
     @Column(name = "pase_valido_hasta", nullable = false)
     private LocalDateTime paseValidoHasta;
 
+    /** Constructor requerido por JPA. */
     protected PagoEntidad() {
         // requerido por JPA
     }
 
+    /**
+     * Fila a partir de un pago del dominio.
+     *
+     * @param pago pago del dominio
+     * @return la fila
+     */
     static PagoEntidad desde(Pago pago) {
         PagoEntidad entidad = new PagoEntidad();
         entidad.cobroId = pago.cobroId();
@@ -59,6 +66,9 @@ public class PagoEntidad {
         return entidad;
     }
 
+    /**
+     * {@return el pago del dominio}
+     */
     Pago aDominio() {
         return new Pago(id, cobroId, valor, medio, claveIdempotencia, fechaPago, paseValidoHasta);
     }

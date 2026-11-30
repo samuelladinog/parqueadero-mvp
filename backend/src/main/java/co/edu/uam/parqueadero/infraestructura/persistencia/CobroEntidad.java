@@ -46,10 +46,17 @@ public class CobroEntidad {
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion;
 
+    /** Constructor requerido por JPA. */
     protected CobroEntidad() {
         // requerido por JPA
     }
 
+    /**
+     * Fila nueva a partir de un cobro del dominio.
+     *
+     * @param cobro cobro del dominio
+     * @return la fila
+     */
     static CobroEntidad nueva(Cobro cobro) {
         CobroEntidad entidad = new CobroEntidad();
         entidad.placa = cobro.placa().valor();
@@ -62,11 +69,18 @@ public class CobroEntidad {
         return entidad;
     }
 
-    /** Solo el estado cambia después de creado: los datos del cálculo quedan fijos (RN-07). */
+    /**
+     * Solo el estado cambia después de creado: los datos del cálculo quedan fijos (RN-07).
+     *
+     * @param cobro cobro con el estado nuevo
+     */
     void actualizarEstado(Cobro cobro) {
         estado = cobro.estado().nombre();
     }
 
+    /**
+     * {@return el cobro del dominio}
+     */
     Cobro aDominio() {
         return new Cobro(id, Placa.de(placa), sedeId, tarifaId, diaOperativo, valor, fechaCreacion,
                 EstadoCobro.desdeNombre(estado));

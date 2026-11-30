@@ -10,6 +10,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/** Pruebas unitarias de HU-10: filtros de la consulta de eventos por placa y fecha. */
 class ConsultarEventosServicioTest {
 
     private RepositorioConsultaEventos repositorio;

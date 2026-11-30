@@ -45,6 +45,18 @@ public class RegistrarSalidaServicio {
     private final BloqueoDePlaca bloqueo;
     private final Clock reloj;
 
+    /**
+     * Crea el caso de uso de salida.
+     *
+     * @param clasificador clasificador de vehículos por placa
+     * @param sedes puerto de sedes
+     * @param cobros lectura de cobros
+     * @param eventos puerto de escritura de eventos
+     * @param historial lectura de eventos para saber qué cupo ocupa el vehículo
+     * @param controlCupos control de cupos
+     * @param reloj reloj de la operación
+     * @param bloqueo bloqueo por placa que ordena las lecturas simultáneas del mismo vehículo
+     */
     public RegistrarSalidaServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes, ConsultaCobros cobros,
                                    RepositorioEventos eventos, ConsultaEventos historial, ControlCupos controlCupos,
                                    Clock reloj, BloqueoDePlaca bloqueo) {
@@ -58,6 +70,14 @@ public class RegistrarSalidaServicio {
         this.bloqueo = bloqueo;
     }
 
+    /**
+     * Lee la placa en la salida y decide si la barrera abre.
+     *
+     * @param sedeId identificador de la sede
+     * @param lector cámara, digitación o validación del operador
+     * @return la decisión de la barrera, la placa leída y el evento SALIDA si abrió
+     * @throws LecturaDudosaException si la confianza no alcanza el umbral de la sede
+     */
     @Transactional
     public Resultado registrar(Long sedeId, LectorPlacas lector) {
         Sede sede = sedes.buscarPorId(sedeId).orElseThrow(() -> new SedeNoEncontradaException(sedeId));
@@ -93,7 +113,13 @@ public class RegistrarSalidaServicio {
                 .orElse(null);
     }
 
-    /** @param salida el evento SALIDA registrado, vacío si la barrera no abrió */
+    /**
+     * Resultado de la lectura en la salida.
+     *
+     * @param decision si la barrera abre y por qué
+     * @param placa placa leída
+     * @param salida el evento SALIDA registrado, vacío si la barrera no abrió
+     */
     public record Resultado(DecisionBarrera decision, Placa placa, Optional<EventoAcceso> salida) {
     }
 }

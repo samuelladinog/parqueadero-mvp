@@ -33,10 +33,12 @@ public class SedeEntidad {
     @Column(nullable = false)
     private boolean activa;
 
+    /** Constructor requerido por JPA. */
     protected SedeEntidad() {
         // requerido por JPA
     }
 
+    /** {@return la sede del dominio} */
     public Sede aDominio() {
         return new Sede(id, nombre, umbralConfianza.doubleValue());
     }

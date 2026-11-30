@@ -28,11 +28,23 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class ConfiguracionSeguridad {
 
+    /** Crea la configuración; Spring la instancia al arrancar. */
+    public ConfiguracionSeguridad() {
+    }
+
+    /** {@return cifrador BCrypt para las contraseñas} */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Autentica contra los usuarios de la base de datos.
+     *
+     * @param servicioUsuarios servicio que carga el usuario por correo
+     * @param codificador cifrador de contraseñas
+     * @return el proveedor de autenticación
+     */
     @Bean
     public AuthenticationProvider proveedorAutenticacion(
             UsuarioDetailsService servicioUsuarios, PasswordEncoder codificador) {
@@ -41,6 +53,16 @@ public class ConfiguracionSeguridad {
         return proveedor;
     }
 
+    /**
+     * Reglas de acceso: HTTP Basic sin sesión, rutas de administración solo para ADMIN, ingresos para
+     * OPERADOR y ADMIN, salud y documentación públicas. Los 401 y 403 responden con ProblemDetail.
+     *
+     * @param http configuración de seguridad HTTP
+     * @param proveedorAutenticacion proveedor que valida usuario y contraseña
+     * @param json serializador para los errores
+     * @return la cadena de filtros
+     * @throws Exception si la configuración falla
+     */
     @Bean
     public SecurityFilterChain filtroSeguridad(
             HttpSecurity http, AuthenticationProvider proveedorAutenticacion, ObjectMapper json) throws Exception {
@@ -75,6 +97,7 @@ public class ConfiguracionSeguridad {
     }
 
     // CORS para frontends locales durante el desarrollo. En produccion deben definirse origenes concretos.
+    /** {@return orígenes, métodos y cabeceras permitidos} */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration cors = new CorsConfiguration();

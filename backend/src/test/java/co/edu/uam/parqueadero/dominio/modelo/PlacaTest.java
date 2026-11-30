@@ -10,6 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias de la placa: normalización y validación del formato. */
 class PlacaTest {
 
     @ParameterizedTest

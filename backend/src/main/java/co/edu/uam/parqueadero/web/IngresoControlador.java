@@ -29,11 +29,22 @@ public class IngresoControlador {
 
     private final RegistrarIngresoServicio registrarIngreso;
 
+    /**
+     * Crea el controlador.
+     *
+     * @param registrarIngreso caso de uso de ingreso
+     */
     public IngresoControlador(RegistrarIngresoServicio registrarIngreso) {
         this.registrarIngreso = registrarIngreso;
     }
 
-    /** Lectura que envía la cámara LPR en su propio formato: {"plate": "ABC 123", "score": 0.95}. */
+    /**
+     * Lectura que envía la cámara LPR en su propio formato: {"plate": "ABC 123", "score": 0.95}.
+     *
+     * @param sedeId identificador de la sede
+     * @param solicitud cuerpo de la petición
+     * @return el evento INGRESO registrado
+     */
     @PostMapping("/camara")
     @ResponseStatus(HttpStatus.CREATED)
     public EventoRespuesta registrarDesdeCamara(@PathVariable Long sedeId,
@@ -42,7 +53,13 @@ public class IngresoControlador {
         return EventoRespuesta.desde(registrarIngreso.registrar(sedeId, lector));
     }
 
-    /** Placa digitada por el operador: {"placa": "ABC123"}. */
+    /**
+     * Placa digitada por el operador: {"placa": "ABC123"}.
+     *
+     * @param sedeId identificador de la sede
+     * @param solicitud cuerpo de la petición
+     * @return el evento INGRESO registrado
+     */
     @PostMapping("/manual")
     @ResponseStatus(HttpStatus.CREATED)
     public EventoRespuesta registrarManual(@PathVariable Long sedeId,
@@ -51,8 +68,13 @@ public class IngresoControlador {
     }
 
     /**
+     *
      * El operador resuelve una lectura dudosa (respuesta 409 de /camara): confirma la placa leída
      * o la corrige. {"placaLeida": "ABC128", "placaConfirmada": "ABC123", "confianza": 40.0}
+     *
+     * @param sedeId identificador de la sede
+     * @param solicitud cuerpo de la petición
+     * @return el evento INGRESO registrado
      */
     @PostMapping("/validacion")
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,20 +85,57 @@ public class IngresoControlador {
         return EventoRespuesta.desde(registrarIngreso.registrar(sedeId, lector));
     }
 
+    /**
+     * Lectura en el formato de la cámara LPR.
+     *
+     * @param plate placa leída
+     * @param score confianza de 0 a 1
+     */
     public record LecturaCamaraSolicitud(@NotBlank String plate, @NotNull Double score) {
     }
 
+    /**
+     * Placa digitada.
+     *
+     * @param placa placa
+     */
     public record LecturaManualSolicitud(@NotBlank String placa) {
     }
 
+    /**
+     * Lectura dudosa validada por el operador.
+     *
+     * @param placaLeida placa que leyó la cámara
+     * @param placaConfirmada placa que confirmó o corrigió el operador
+     * @param confianza confianza original (0 a 100)
+     */
     public record ValidacionOperadorSolicitud(String placaLeida, @NotBlank String placaConfirmada,
                                               @NotNull Double confianza) {
     }
 
+    /**
+     * Evento de acceso registrado.
+     *
+     * @param id identificador
+     * @param sedeId sede
+     * @param placa placa
+     * @param tipoVehiculo carro o moto
+     * @param tipo INGRESO o SALIDA
+     * @param confianza confianza (0 a 100)
+     * @param lecturaManual si el operador intervino
+     * @param observacion rastro de la acción manual
+     * @param fechaHora momento del evento
+     */
     public record EventoRespuesta(Long id, Long sedeId, String placa, String tipoVehiculo, String tipo,
                                   double confianza, boolean lecturaManual, String observacion,
                                   LocalDateTime fechaHora) {
 
+        /**
+         * Convierte el evento del dominio.
+         *
+         * @param evento evento del dominio
+         * @return la respuesta
+         */
         static EventoRespuesta desde(EventoAcceso evento) {
             return new EventoRespuesta(evento.id(), evento.sedeId(), evento.placa().valor(),
                     evento.tipoVehiculo().name(), evento.tipo().name(), evento.confianza(),

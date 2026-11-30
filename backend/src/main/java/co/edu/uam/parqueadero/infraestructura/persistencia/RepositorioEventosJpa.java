@@ -12,6 +12,11 @@ public class RepositorioEventosJpa implements RepositorioEventos {
 
     private final EventoAccesoJpaRepositorio jpa;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jpa repositorio Spring Data de eventos
+     */
     public RepositorioEventosJpa(EventoAccesoJpaRepositorio jpa) {
         this.jpa = jpa;
     }

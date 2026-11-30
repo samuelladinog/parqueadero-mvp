@@ -26,12 +26,25 @@ public class GenerarCobroServicio {
     private final RepositorioTarifas tarifas;
     private final RepositorioCobros cobros;
 
+    /**
+     * Crea el servicio.
+     *
+     * @param tarifas puerto de tarifas
+     * @param cobros puerto de cobros
+     */
     public GenerarCobroServicio(RepositorioTarifas tarifas, RepositorioCobros cobros) {
         this.tarifas = tarifas;
         this.cobros = cobros;
     }
 
-    /** @return el cobro del día operativo, o vacío si la tarifa es $0 */
+    /**
+     * {@return el cobro del día operativo, o vacío si la tarifa es $0}
+     *
+     * @param sedeId identificador de la sede
+     * @param placa placa del vehículo
+     * @param tipo tipo de vehículo
+     * @param ingreso momento del ingreso
+     */
     public Optional<Cobro> generarParaIngreso(Long sedeId, Placa placa, TipoVehiculo tipo, LocalDateTime ingreso) {
         Optional<Cobro> delDia = cobros.buscar(placa, sedeId, DiaOperativo.de(ingreso));
         if (delDia.isPresent()) {

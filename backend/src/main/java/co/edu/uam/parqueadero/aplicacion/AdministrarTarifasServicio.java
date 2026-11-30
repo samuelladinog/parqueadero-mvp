@@ -18,17 +18,35 @@ public class AdministrarTarifasServicio {
 
     private final RepositorioTarifas repositorio;
 
+    /**
+     * Crea el servicio de tarifas.
+     *
+     * @param repositorio puerto de persistencia de las tarifas
+     */
     public AdministrarTarifasServicio(RepositorioTarifas repositorio) {
         this.repositorio = repositorio;
     }
 
+    /**
+     * Lista las tarifas configuradas en una sede.
+     *
+     * @param sedeId identificador de la sede
+     * @return tarifas de la sede, activas e inactivas
+     */
     @Transactional(readOnly = true)
     public List<Tarifa> listar(Long sedeId) {
         validarSede(sedeId);
         return repositorio.listarPorSede(sedeId);
     }
 
-    /** Contrato que HU-07 puede utilizar para calcular el cobro por hora de ingreso. */
+    /**
+     * Tarifa activa que aplica a una hora; la usa la generación del cobro (HU-07).
+     *
+     * @param sedeId sede
+     * @param tipo tipo de vehículo
+     * @param hora hora del ingreso
+     * @return la tarifa que aplica, o vacío si no hay ninguna
+     */
     @Transactional(readOnly = true)
     public Optional<Tarifa> buscarPorHora(Long sedeId, TipoVehiculo tipo, LocalTime hora) {
         validarSede(sedeId);
@@ -37,6 +55,21 @@ public class AdministrarTarifasServicio {
         return repositorio.buscarPorHora(sedeId, tipo, hora);
     }
 
+    /**
+     * Crea o actualiza la tarifa activa de un tipo de vehículo y una franja (PUT idempotente).
+     * Valida RN-02 (la nocturna es menor que la diurna, salvo la moto gratuita) y que las franjas
+     * del mismo tipo no se crucen.
+     *
+     * @param sedeId identificador de la sede
+     * @param tipo tipo de vehículo
+     * @param franja franja diurna o nocturna
+     * @param nombre nombre visible de la tarifa
+     * @param horaInicio hora en que empieza la franja
+     * @param horaFin hora en que termina la franja (puede pasar la medianoche)
+     * @param valor valor en pesos
+     * @return la tarifa guardada
+     * @throws TarifaInvalidaException si los datos violan alguna regla
+     */
     @Transactional
     public Tarifa configurar(Long sedeId, TipoVehiculo tipo, FranjaTarifaria franja,
                             String nombre, LocalTime horaInicio, LocalTime horaFin,

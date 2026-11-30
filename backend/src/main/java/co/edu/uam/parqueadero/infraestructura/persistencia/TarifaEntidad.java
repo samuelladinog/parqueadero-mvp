@@ -14,6 +14,7 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 
+/** Fila de la tabla {@code tarifa}. */
 @Entity
 @Table(name = "tarifa")
 public class TarifaEntidad {
@@ -47,10 +48,21 @@ public class TarifaEntidad {
     @Column(nullable = false)
     private boolean activa;
 
+    /** Constructor requerido por JPA. */
     protected TarifaEntidad() { }
 
+    /**
+     * Crea la fila a partir de la tarifa del dominio.
+     *
+     * @param tarifa tarifa del dominio
+     */
     public TarifaEntidad(Tarifa tarifa) { actualizar(tarifa); }
 
+    /**
+     * Copia los datos de la tarifa del dominio.
+     *
+     * @param tarifa tarifa del dominio
+     */
     public void actualizar(Tarifa tarifa) {
         sedeId = tarifa.sedeId();
         nombre = tarifa.nombre();
@@ -62,8 +74,10 @@ public class TarifaEntidad {
         activa = tarifa.activa();
     }
 
+    /** {@return identificador de la tarifa} */
     public Long getId() { return id; }
 
+    /** {@return la tarifa del dominio} */
     public Tarifa aDominio() {
         return new Tarifa(id, sedeId, tipoVehiculo, franja,
                 nombre, horaInicio, horaFin, valor, activa);

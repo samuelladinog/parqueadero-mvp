@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias del adaptador de la cámara: convierte el score de 0 a 1 en confianza de 0 a 100; también el lector manual. */
 class AdaptadorCamaraLprTest {
 
     @Test

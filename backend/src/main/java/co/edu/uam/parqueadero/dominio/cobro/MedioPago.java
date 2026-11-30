@@ -5,5 +5,6 @@ package co.edu.uam.parqueadero.dominio.cobro;
  * con su propio adaptador, sin cambiar el caso de uso.
  */
 public enum MedioPago {
+    /** Pago en efectivo registrado en la caja del operador. */
     EFECTIVO
 }

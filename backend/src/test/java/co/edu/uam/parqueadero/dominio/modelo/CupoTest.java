@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pruebas unitarias del cupo: solo se ocupa uno disponible y solo se libera uno ocupado. */
 class CupoTest {
 
     @Test

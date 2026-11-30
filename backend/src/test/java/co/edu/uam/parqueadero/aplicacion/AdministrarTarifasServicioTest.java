@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pruebas unitarias de HU-05: RN-01, RN-02, franjas que se cruzan y búsqueda de la tarifa por hora. */
 class AdministrarTarifasServicioTest {
     private RepositorioEnMemoria repo;
     private AdministrarTarifasServicio servicio;
@@ -142,6 +143,7 @@ class AdministrarTarifasServicioTest {
         assertTrue(servicio.buscarPorHora(1L, TipoVehiculo.CARRO, LocalTime.of(10, 0)).isEmpty());
     }
 
+    /** Repositorio de tarifas en memoria para las pruebas. */
     static class RepositorioEnMemoria implements RepositorioTarifas {
         private final List<Tarifa> registros = new ArrayList<>();
         private long siguienteId = 1;

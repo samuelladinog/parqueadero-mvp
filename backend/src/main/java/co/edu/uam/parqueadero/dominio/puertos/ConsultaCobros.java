@@ -13,8 +13,22 @@ import java.util.Optional;
  */
 public interface ConsultaCobros {
 
+    /**
+     * Busca el cobro de una placa en un día operativo.
+     *
+     * @param placa placa
+     * @param sedeId sede
+     * @param diaOperativo día operativo
+     * @return el cobro, o vacío si no tiene
+     */
     Optional<Cobro> buscar(Placa placa, Long sedeId, LocalDate diaOperativo);
 
-    /** Cobro PENDIENTE más reciente de la placa en la sede, de cualquier día (un carro que pasó la noche). */
+    /**
+     * Cobro PENDIENTE más reciente de la placa en la sede, de cualquier día (un carro que pasó la noche).
+     *
+     * @param placa placa
+     * @param sedeId sede
+     * @return el cobro pendiente, o vacío si no debe nada
+     */
     Optional<Cobro> buscarPendienteMasReciente(Placa placa, Long sedeId);
 }

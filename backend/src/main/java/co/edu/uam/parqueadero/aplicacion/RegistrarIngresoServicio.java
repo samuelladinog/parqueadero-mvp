@@ -46,6 +46,18 @@ public class RegistrarIngresoServicio {
     private final ConsultaEventos historial;
     private final BloqueoDePlaca bloqueo;
 
+    /**
+     * Crea el caso de uso de ingreso.
+     *
+     * @param clasificador clasificador de vehículos por placa
+     * @param sedes puerto de sedes
+     * @param eventos puerto de escritura de eventos
+     * @param generarCobro caso de uso que genera el cobro del día
+     * @param reloj reloj de la operación
+     * @param controlCupos control de cupos
+     * @param historial lectura de eventos para detectar un vehículo ya adentro
+     * @param bloqueo bloqueo por placa que evita dos ingresos simultáneos del mismo vehículo
+     */
     public RegistrarIngresoServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes,
                                     RepositorioEventos eventos, GenerarCobroServicio generarCobro, Clock reloj,
                                     ControlCupos controlCupos, ConsultaEventos historial,
@@ -60,6 +72,16 @@ public class RegistrarIngresoServicio {
         this.bloqueo = bloqueo;
     }
 
+    /**
+     * Registra el ingreso de un vehículo leyendo su placa con el lector dado.
+     *
+     * @param sedeId identificador de la sede
+     * @param lector cámara, digitación o validación del operador
+     * @return el evento INGRESO guardado, con su cupo
+     * @throws LecturaDudosaException si la confianza no alcanza el umbral de la sede
+     * @throws VehiculoYaIngresadoException si la placa ya está dentro
+     * @throws co.edu.uam.parqueadero.dominio.excepciones.ParqueaderoLlenoException si no hay cupo para el tipo de vehículo
+     */
     @Transactional
     public EventoAcceso registrar(Long sedeId, LectorPlacas lector) {
         Sede sede = sedes.buscarPorId(sedeId)

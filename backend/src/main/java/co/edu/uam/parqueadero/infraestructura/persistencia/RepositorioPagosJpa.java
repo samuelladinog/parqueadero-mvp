@@ -14,6 +14,11 @@ public class RepositorioPagosJpa implements RepositorioPagos {
 
     private final PagoJpaRepositorio jpa;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jpa repositorio Spring Data de pagos
+     */
     public RepositorioPagosJpa(PagoJpaRepositorio jpa) {
         this.jpa = jpa;
     }
