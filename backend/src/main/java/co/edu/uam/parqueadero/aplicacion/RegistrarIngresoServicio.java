@@ -9,6 +9,10 @@ import co.edu.uam.parqueadero.dominio.modelo.LecturaPlaca;
 import co.edu.uam.parqueadero.dominio.modelo.Placa;
 import co.edu.uam.parqueadero.dominio.modelo.Sede;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
+import co.edu.uam.parqueadero.dominio.excepciones.VehiculoYaIngresadoException;
+import co.edu.uam.parqueadero.dominio.modelo.TipoEvento;
+import co.edu.uam.parqueadero.dominio.puertos.BloqueoDePlaca;
+import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.LectorPlacas;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioSedes;
@@ -23,6 +27,8 @@ import java.time.LocalDateTime;
  *     <li>Lee la placa con el lector recibido (cámara, simulador o digitación).</li>
  *     <li>Normaliza la placa y la clasifica; un formato inválido se rechaza.</li>
  *     <li>Si la confianza no alcanza el umbral de la sede, no registra nada y pide validación (HU-03).</li>
+ *     <li>Bloquea la placa en la sede y, si ya tiene un ingreso sin salida, la rechaza: no puede ocupar dos cupos,
+ *         ni siquiera con dos lecturas simultáneas.</li>
  *     <li>Asigna un cupo disponible del tipo de vehículo; si no hay, rechaza con LLENO (HU-04).</li>
  *     <li>Genera el cobro del día operativo si es el primer ingreso (HU-07).</li>
  *     <li>Registra el evento INGRESO con la fecha y hora del reloj inyectado.</li>
@@ -37,16 +43,21 @@ public class RegistrarIngresoServicio {
     private final GenerarCobroServicio generarCobro;
     private final Clock reloj;
     private final ControlCupos controlCupos;
+    private final ConsultaEventos historial;
+    private final BloqueoDePlaca bloqueo;
 
     public RegistrarIngresoServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes,
                                     RepositorioEventos eventos, GenerarCobroServicio generarCobro, Clock reloj,
-                                    ControlCupos controlCupos) {
+                                    ControlCupos controlCupos, ConsultaEventos historial,
+                                    BloqueoDePlaca bloqueo) {
         this.clasificador = clasificador;
         this.sedes = sedes;
         this.eventos = eventos;
         this.generarCobro = generarCobro;
         this.reloj = reloj;
         this.controlCupos = controlCupos;
+        this.historial = historial;
+        this.bloqueo = bloqueo;
     }
 
     @Transactional
@@ -61,6 +72,13 @@ public class RegistrarIngresoServicio {
         if (!sede.aceptaAutomaticamente(lectura)) {
             throw new LecturaDudosaException(
                     placa, lectura.confianza(), sede.umbralConfianza());
+        }
+
+        bloqueo.bloquear(sede.id(), placa);
+        boolean yaEstaDentro = historial.ultimoEvento(placa, sede.id())
+                .filter(evento -> evento.tipo() == TipoEvento.INGRESO).isPresent();
+        if (yaEstaDentro) {
+            throw new VehiculoYaIngresadoException(placa);
         }
 
         Cupo cupo = controlCupos.asignarCupo(sedeId, tipo);

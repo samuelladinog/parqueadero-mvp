@@ -1,6 +1,7 @@
 package co.edu.uam.parqueadero;
 
 import co.edu.uam.parqueadero.aplicacion.RegistrarIngresoServicio;
+import co.edu.uam.parqueadero.dominio.excepciones.VehiculoYaIngresadoException;
 import co.edu.uam.parqueadero.dominio.modelo.EventoAcceso;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
 import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Prueba de punta a punta contra PostgreSQL real: arranca Spring, aplica las migraciones de Flyway,
@@ -59,14 +61,15 @@ class RegistrarIngresoIntegracionTest {
     }
 
     @Test
-    void elIngresoGeneraUnSoloCobroPendienteAunqueElCarroReingrese() {
+    void elMismoCarroNoIngresaDosVecesSinSalirYConservaUnSoloCobroYUnCupo() {
         Long sedeId = crearSedeConTarifas();
         crearCupoDeCarro(sedeId, "C01");
-        crearCupoDeCarro(sedeId, "C02");
+        Long segundoCupo = crearCupoDeCarro(sedeId, "C02");
         var lectura = new AdaptadorCamaraLpr(new ResultadoCamaraLpr("XYZ789", 0.95));
 
         registrarIngreso.registrar(sedeId, lectura);
-        registrarIngreso.registrar(sedeId, lectura);
+        assertThatThrownBy(() -> registrarIngreso.registrar(sedeId, lectura))
+                .isInstanceOf(VehiculoYaIngresadoException.class);
 
         Map<String, Object> cobro = jdbc.queryForMap(
                 "SELECT COUNT(*) AS cantidad, MIN(estado) AS estado, MIN(tarifa_id) AS tarifa FROM cobro "
@@ -76,7 +79,9 @@ class RegistrarIngresoIntegracionTest {
         assertThat(cobro.get("tarifa")).isNotNull();
         Integer eventos = jdbc.queryForObject(
                 "SELECT COUNT(*) FROM evento_acceso WHERE placa = 'XYZ789' AND sede_id = ?", Integer.class, sedeId);
-        assertThat(eventos).isEqualTo(2);
+        assertThat(eventos).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT estado FROM cupo WHERE id = ?", String.class, segundoCupo))
+                .isEqualTo("DISPONIBLE");
     }
 
     @Test

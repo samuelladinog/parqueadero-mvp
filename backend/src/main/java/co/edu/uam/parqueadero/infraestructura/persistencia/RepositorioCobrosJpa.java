@@ -1,6 +1,7 @@
 package co.edu.uam.parqueadero.infraestructura.persistencia;
 
 import co.edu.uam.parqueadero.dominio.cobro.Cobro;
+import co.edu.uam.parqueadero.dominio.cobro.EstadoCobro;
 import co.edu.uam.parqueadero.dominio.modelo.Placa;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioCobros;
 import org.springframework.stereotype.Repository;
@@ -24,6 +25,23 @@ public class RepositorioCobrosJpa implements RepositorioCobros {
     public Optional<Cobro> buscar(Placa placa, Long sedeId, LocalDate diaOperativo) {
         return jpa.findByPlacaAndSedeIdAndDiaOperativo(placa.valor(), sedeId, diaOperativo)
                 .map(CobroEntidad::aDominio);
+    }
+
+    @Override
+    public Optional<Cobro> buscarPendienteMasReciente(Placa placa, Long sedeId) {
+        return jpa.findFirstByPlacaAndSedeIdAndEstadoOrderByDiaOperativoDesc(
+                        placa.valor(), sedeId, EstadoCobro.PENDIENTE.nombre())
+                .map(CobroEntidad::aDominio);
+    }
+
+    @Override
+    public Optional<Cobro> buscarPorId(Long id) {
+        return jpa.findById(id).map(CobroEntidad::aDominio);
+    }
+
+    @Override
+    public Optional<Cobro> bloquearPorId(Long id) {
+        return jpa.bloquearPorId(id).map(CobroEntidad::aDominio);
     }
 
     @Override

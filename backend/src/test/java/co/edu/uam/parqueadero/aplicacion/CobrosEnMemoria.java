@@ -23,6 +23,24 @@ class CobrosEnMemoria implements RepositorioCobros {
     }
 
     @Override
+    public Optional<Cobro> buscarPendienteMasReciente(Placa placa, Long sedeId) {
+        return guardados.stream()
+                .filter(c -> c.placa().equals(placa) && c.sedeId().equals(sedeId)
+                        && c.estado().nombre().equals("PENDIENTE"))
+                .max(java.util.Comparator.comparing(Cobro::diaOperativo));
+    }
+
+    @Override
+    public Optional<Cobro> buscarPorId(Long id) {
+        return guardados.stream().filter(c -> c.id().equals(id)).findFirst();
+    }
+
+    @Override
+    public Optional<Cobro> bloquearPorId(Long id) {
+        return buscarPorId(id);
+    }
+
+    @Override
     public Cobro guardar(Cobro cobro) {
         if (cobro.id() != null) {
             guardados.removeIf(c -> c.id().equals(cobro.id()));
