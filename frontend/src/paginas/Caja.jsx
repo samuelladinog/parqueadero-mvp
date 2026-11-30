@@ -27,7 +27,7 @@ export default function Caja() {
     setError('')
     setPago(null)
     try {
-      setCobro(await caja.cobroDelDia(placa.trim()))
+      setCobro(await caja.cobroPorAtender(placa.trim()))
       setClave(nuevaClave())
     } catch (e) {
       setCobro(undefined)
@@ -57,7 +57,9 @@ export default function Caja() {
     <div className="columnas">
       <section className="tarjeta">
         <h2>Caja</h2>
-        <p className="secundario">Busca la placa para ver el cobro del día operativo (06:00 a 05:59).</p>
+        <p className="secundario">
+          Busca la placa para ver lo que debe: una deuda de días anteriores o el cobro del día operativo (06:00 a 05:59).
+        </p>
         <form className="formulario" onSubmit={buscar}>
           <label>
             Placa
@@ -72,11 +74,11 @@ export default function Caja() {
       </section>
 
       <section className="tarjeta">
-        <h2>Cobro del día</h2>
+        <h2>Cobro por atender</h2>
         {cobro === undefined && <p className="secundario">Busca una placa para ver su cobro.</p>}
         {cobro === null && (
           <p className="aviso aviso-ok">
-            La placa no tiene cobro hoy (por ejemplo, una moto con tarifa $0). Puede salir sin pagar.
+            La placa no tiene deudas pendientes ni cobro hoy (por ejemplo, una moto con tarifa $0). Puede salir sin pagar.
           </p>
         )}
         {cobro && (
@@ -89,6 +91,9 @@ export default function Caja() {
               <dt>Generado</dt><dd>{fechaHora(cobro.fechaCreacion)}</dd>
             </dl>
 
+            {cobro.estado === 'PENDIENTE' && (
+              <p className="aviso aviso-alerta">Mientras este cobro esté pendiente, la barrera de salida no abre.</p>
+            )}
             {cobro.estado === 'PENDIENTE' && (
               <button className="boton-primario" onClick={pagar} disabled={pagando}>
                 {pagando ? 'Registrando pago…' : `Registrar pago en efectivo de ${pesos(cobro.valor)}`}

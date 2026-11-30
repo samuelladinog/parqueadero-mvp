@@ -117,9 +117,12 @@ export const salidas = {
 
 /** Caja (HU-07 y HU-08). */
 export const caja = {
-  /** Cobro del día operativo de la placa, o null si no tiene (204). */
-  cobroDelDia: (placa, sedeId = SEDE_ID) =>
-    peticion(`/api/sedes/${sedeId}/cobros/hoy?placa=${encodeURIComponent(placa)}`),
+  /**
+   * Cobro que atiende la caja: la deuda pendiente más reciente de cualquier día o, si no hay, el cobro de hoy.
+   * null (204) si la placa no debe nada ni tiene cobro hoy.
+   */
+  cobroPorAtender: (placa, sedeId = SEDE_ID) =>
+    peticion(`/api/sedes/${sedeId}/cobros/caja?placa=${encodeURIComponent(placa)}`),
 
   /** Pago en efectivo idempotente: la misma clave nunca cobra dos veces. */
   pagarEnEfectivo: (cobroId, claveIdempotencia, sedeId = SEDE_ID) =>
