@@ -124,6 +124,22 @@ class RegistrarSalidaServicioTest {
     }
 
     @Test
+    @DisplayName("Un pase vencido no abre la barrera aunque el cobro se haya pagado")
+    void noAbreConPaseVencido() {
+        Cobro cobro = cobroPendiente("ABC123", HOY_10AM);
+        caja.pagarEnEfectivo(SEDE.id(), cobro.id(), null);
+        Cobro pagado = cobros.buscarPorId(cobro.id()).orElseThrow();
+        pagado.vencer();
+        cobros.guardar(pagado);
+
+        var resultado = salida.registrar(SEDE.id(), camara("ABC123"));
+
+        assertThat(resultado.decision().abre()).isFalse();
+        assertThat(resultado.decision().motivo()).isEqualTo("NO ABRE: el pase del cobro está VENCIDO");
+        assertThat(resultado.salida()).isEmpty();
+    }
+
+    @Test
     @DisplayName("Un cobro anulado no bloquea la salida")
     void abreConCobroAnulado() {
         Cobro cobro = cobroPendiente("ABC123", HOY_10AM);

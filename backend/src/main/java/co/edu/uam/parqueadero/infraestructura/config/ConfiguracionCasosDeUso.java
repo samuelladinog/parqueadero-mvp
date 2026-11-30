@@ -48,8 +48,10 @@ public class ConfiguracionCasosDeUso {
                                                              RepositorioSedes sedes,
                                                              RepositorioEventos eventos,
                                                              GenerarCobroServicio generarCobro,
-                                                             Clock reloj, ControlCupos controlCupos) {
-        return new RegistrarIngresoServicio(clasificador, sedes, eventos, generarCobro, reloj, controlCupos);
+                                                             Clock reloj, ControlCupos controlCupos,
+                                                             ConsultaEventos historial) {
+        return new RegistrarIngresoServicio(clasificador, sedes, eventos, generarCobro, reloj, controlCupos,
+                historial);
     }
 
     @Bean

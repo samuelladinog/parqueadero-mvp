@@ -26,8 +26,10 @@ public record DecisionBarrera(boolean abre, String motivo) {
             return new DecisionBarrera(false, "NO ABRE: tiene un cobro pendiente de " + pesos(pendiente.get().valor()));
         }
         return delDia
-                .map(cobro -> new DecisionBarrera(true, "ABRE: " + (cobro.estado() == EstadoCobro.ANULADO
-                        ? "el cobro del día fue anulado" : "pago registrado")))
+                .map(cobro -> !cobro.permiteSalida()
+                        ? new DecisionBarrera(false, "NO ABRE: el pase del cobro está " + cobro.estado().nombre())
+                        : new DecisionBarrera(true, "ABRE: " + (cobro.estado() == EstadoCobro.ANULADO
+                                ? "el cobro del día fue anulado" : "pago registrado")))
                 .orElseGet(() -> new DecisionBarrera(true, "ABRE: no tiene cobro hoy"));
     }
 

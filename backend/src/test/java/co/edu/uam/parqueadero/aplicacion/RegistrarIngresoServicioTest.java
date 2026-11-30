@@ -10,6 +10,8 @@ import co.edu.uam.parqueadero.dominio.modelo.Placa;
 import co.edu.uam.parqueadero.dominio.modelo.Sede;
 import co.edu.uam.parqueadero.dominio.modelo.TipoEvento;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
+import co.edu.uam.parqueadero.dominio.excepciones.VehiculoYaIngresadoException;
+import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioSedes;
 import co.edu.uam.parqueadero.infraestructura.lector.AdaptadorCamaraLpr;
@@ -47,8 +49,11 @@ class RegistrarIngresoServicioTest {
     private final GenerarCobroServicio generarCobro =
             new GenerarCobroServicio(TarifasEnMemoria.deDemo(SEDE.id()), cobros);
     private final ControlCupos controlCupos = mock(ControlCupos.class);
+    private final ConsultaEventos historial = (placa, sedeId) -> eventos.guardados.stream()
+            .filter(e -> e.placa().equals(placa) && e.sedeId().equals(sedeId))
+            .reduce((primero, ultimo) -> ultimo);
     private final RegistrarIngresoServicio servicio = new RegistrarIngresoServicio(
-            ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, generarCobro, RELOJ, controlCupos);
+            ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, generarCobro, RELOJ, controlCupos, historial);
 
     @BeforeEach
     void hayCuposDisponibles() {
@@ -203,11 +208,23 @@ class RegistrarIngresoServicioTest {
         Sede sedeExigente = new Sede(2L, "Sede norte", 99.0);
         RepositorioSedes dosSedes = id -> id.equals(2L) ? Optional.of(sedeExigente) : sedes.buscarPorId(id);
         RegistrarIngresoServicio conDosSedes =
-                new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, generarCobro, RELOJ, controlCupos);
+                new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, generarCobro, RELOJ, controlCupos, historial);
 
         assertThat(conDosSedes.registrar(1L, camara("ABC123", 0.95)).lecturaManual()).isFalse();
         assertThatThrownBy(() -> conDosSedes.registrar(2L, camara("ABC123", 0.95)))
                 .isInstanceOf(LecturaDudosaException.class);
+    }
+
+    @Test
+    @DisplayName("Un vehículo que ya está dentro no vuelve a ingresar ni ocupa otro cupo")
+    void rechazaUnSegundoIngresoSinSalida() {
+        servicio.registrar(1L, camara("ABC123", 0.95));
+
+        assertThatThrownBy(() -> servicio.registrar(1L, camara("ABC123", 0.95)))
+                .isInstanceOf(VehiculoYaIngresadoException.class)
+                .hasMessage("El vehículo ABC123 ya está dentro del parqueadero; registre primero su salida");
+        verify(controlCupos, times(1)).asignarCupo(1L, TipoVehiculo.CARRO);
+        assertThat(eventos.guardados).hasSize(1);
     }
 
     private static AdaptadorCamaraLpr camara(String placa, double score) {
