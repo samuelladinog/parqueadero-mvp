@@ -2,15 +2,18 @@ import { useEffect, useState } from 'react'
 import { cerrarSesion, perfilActual } from './api/cliente'
 import InicioSesion from './paginas/InicioSesion'
 import CarrilEntrada from './paginas/CarrilEntrada'
-import Pendiente from './paginas/Pendiente'
+import CarrilSalida from './paginas/CarrilSalida'
+import Caja from './paginas/Caja'
+import Tarifas from './paginas/Tarifas'
+import Consultas from './paginas/Consultas'
 
 // Secciones del sistema y los roles que pueden verlas (HU-06).
 const SECCIONES = [
   { id: 'entrada', titulo: 'Carril de entrada', roles: ['OPERADOR', 'ADMIN'] },
-  { id: 'salida', titulo: 'Carril de salida', roles: ['OPERADOR', 'ADMIN'], historia: 'HU-09' },
-  { id: 'caja', titulo: 'Caja', roles: ['OPERADOR', 'ADMIN'], historia: 'HU-08' },
-  { id: 'tarifas', titulo: 'Tarifas', roles: ['ADMIN'], historia: 'HU-05' },
-  { id: 'consultas', titulo: 'Consultas', roles: ['ADMIN'], historia: 'HU-10' },
+  { id: 'salida', titulo: 'Carril de salida', roles: ['OPERADOR', 'ADMIN'] },
+  { id: 'caja', titulo: 'Caja', roles: ['OPERADOR', 'ADMIN'] },
+  { id: 'tarifas', titulo: 'Tarifas', roles: ['ADMIN'] },
+  { id: 'consultas', titulo: 'Consultas', roles: ['ADMIN'] },
 ]
 
 export default function App() {
@@ -70,9 +73,11 @@ export default function App() {
       </header>
 
       <main className="contenido">
-        {actual.id === 'entrada'
-          ? <CarrilEntrada />
-          : <Pendiente titulo={actual.titulo} historia={actual.historia} />}
+        {actual.id === 'entrada' && <CarrilEntrada />}
+        {actual.id === 'salida' && <CarrilSalida />}
+        {actual.id === 'caja' && <Caja />}
+        {actual.id === 'tarifas' && <Tarifas />}
+        {actual.id === 'consultas' && <Consultas />}
       </main>
     </div>
   )
