@@ -41,15 +41,49 @@ class RegistrarIngresoIntegracionTest {
     @Autowired
     private EntityManager entityManager;
 
-    @Test
-    void guardaElIngresoEnLaBaseDeDatos() {
+    /** Sede de prueba con tarifas de carro para las dos franjas: el ingreso genera cobro a cualquier hora. */
+    private Long crearSedeConTarifas() {
         Long sedeId = jdbc.queryForObject(
                 "INSERT INTO sede (nombre, direccion, umbral_confianza) VALUES ('Sede prueba', 'Calle 1', 85.00) RETURNING id",
                 Long.class);
+        jdbc.update("INSERT INTO tarifa (sede_id, nombre, tipo_vehiculo, franja, hora_inicio, hora_fin, valor) VALUES "
+                + "(?, 'Carro diurna', 'CARRO', 'DIURNA', '06:00', '18:00', 10000), "
+                + "(?, 'Carro nocturna', 'CARRO', 'NOCTURNA', '18:00', '06:00', 8000)", sedeId, sedeId);
+        return sedeId;
+    }
 
-        Long cupoId = jdbc.queryForObject(
-                "INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) VALUES (?, 'C01', 'CARRO', 'DISPONIBLE') RETURNING id",
-                Long.class, sedeId);
+    private Long crearCupoDeCarro(Long sedeId, String codigo) {
+        return jdbc.queryForObject(
+                "INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) VALUES (?, ?, 'CARRO', 'DISPONIBLE') RETURNING id",
+                Long.class, sedeId, codigo);
+    }
+
+    @Test
+    void elIngresoGeneraUnSoloCobroPendienteAunqueElCarroReingrese() {
+        Long sedeId = crearSedeConTarifas();
+        crearCupoDeCarro(sedeId, "C01");
+        crearCupoDeCarro(sedeId, "C02");
+        var lectura = new AdaptadorCamaraLpr(new ResultadoCamaraLpr("XYZ789", 0.95));
+
+        registrarIngreso.registrar(sedeId, lectura);
+        registrarIngreso.registrar(sedeId, lectura);
+
+        Map<String, Object> cobro = jdbc.queryForMap(
+                "SELECT COUNT(*) AS cantidad, MIN(estado) AS estado, MIN(tarifa_id) AS tarifa FROM cobro "
+                        + "WHERE placa = 'XYZ789' AND sede_id = ?", sedeId);
+        assertThat(cobro.get("cantidad")).isEqualTo(1L);
+        assertThat(cobro.get("estado")).isEqualTo("PENDIENTE");
+        assertThat(cobro.get("tarifa")).isNotNull();
+        Integer eventos = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM evento_acceso WHERE placa = 'XYZ789' AND sede_id = ?", Integer.class, sedeId);
+        assertThat(eventos).isEqualTo(2);
+    }
+
+    @Test
+    void guardaElIngresoEnLaBaseDeDatos() {
+        Long sedeId = crearSedeConTarifas();
+
+        Long cupoId = crearCupoDeCarro(sedeId, "C01");
 
         EventoAcceso evento = registrarIngreso.registrar(sedeId,
                 new AdaptadorCamaraLpr(new ResultadoCamaraLpr("abc 123", 0.95)));
@@ -76,11 +110,8 @@ class RegistrarIngresoIntegracionTest {
 
     @Test
     void guardaLaLecturaValidadaPorElOperadorConSuObservacion() {
-        Long sedeId = jdbc.queryForObject(
-                "INSERT INTO sede (nombre, direccion, umbral_confianza) VALUES ('Sede prueba', 'Calle 1', 85.00) RETURNING id",
-                Long.class);
-        jdbc.update("INSERT INTO cupo (sede_id, codigo, tipo_vehiculo, estado) VALUES (?, 'C01', 'CARRO', 'DISPONIBLE')",
-                sedeId);
+        Long sedeId = crearSedeConTarifas();
+        crearCupoDeCarro(sedeId, "C01");
 
         EventoAcceso evento = registrarIngreso.registrar(sedeId,
                 new LectorValidadoPorOperador("ABC128", "ABC123", 40.0));

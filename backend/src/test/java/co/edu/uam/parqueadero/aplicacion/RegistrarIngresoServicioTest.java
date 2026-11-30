@@ -42,16 +42,31 @@ class RegistrarIngresoServicioTest {
     private static final Sede SEDE = new Sede(1L, "Sede centro", 85.0);
 
     private final EventosEnMemoria eventos = new EventosEnMemoria();
+    private final CobrosEnMemoria cobros = new CobrosEnMemoria();
     private final RepositorioSedes sedes = id -> id.equals(SEDE.id()) ? Optional.of(SEDE) : Optional.empty();
+    private final GenerarCobroServicio generarCobro =
+            new GenerarCobroServicio(TarifasEnMemoria.deDemo(SEDE.id()), cobros);
     private final ControlCupos controlCupos = mock(ControlCupos.class);
-
-    private final RegistrarIngresoServicio servicio =
-            new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, RELOJ, controlCupos);
+    private final RegistrarIngresoServicio servicio = new RegistrarIngresoServicio(
+            ClasificadorVehiculo.conReglasColombianas(), sedes, eventos, generarCobro, RELOJ, controlCupos);
 
     @BeforeEach
     void hayCuposDisponibles() {
         when(controlCupos.asignarCupo(anyLong(), any()))
                 .thenAnswer(i -> new Cupo(10L, i.getArgument(0), "C01", i.getArgument(1), EstadoCupo.OCUPADO));
+    }
+
+    @Test
+    @DisplayName("HU-07: el primer ingreso del día genera un cobro PENDIENTE; la lectura dudosa no genera nada")
+    void elIngresoGeneraElCobroDelDia() {
+        servicio.registrar(1L, camara("ABC123", 0.95));
+        assertThatThrownBy(() -> servicio.registrar(1L, camara("XYZ789", 0.40)))
+                .isInstanceOf(LecturaDudosaException.class);
+
+        assertThat(cobros.guardados).singleElement().satisfies(cobro -> {
+            assertThat(cobro.placa()).isEqualTo(Placa.de("ABC123"));
+            assertThat(cobro.estado().nombre()).isEqualTo("PENDIENTE");
+        });
     }
 
     @Test
@@ -188,7 +203,7 @@ class RegistrarIngresoServicioTest {
         Sede sedeExigente = new Sede(2L, "Sede norte", 99.0);
         RepositorioSedes dosSedes = id -> id.equals(2L) ? Optional.of(sedeExigente) : sedes.buscarPorId(id);
         RegistrarIngresoServicio conDosSedes =
-                new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, RELOJ, controlCupos);
+                new RegistrarIngresoServicio(ClasificadorVehiculo.conReglasColombianas(), dosSedes, eventos, generarCobro, RELOJ, controlCupos);
 
         assertThat(conDosSedes.registrar(1L, camara("ABC123", 0.95)).lecturaManual()).isFalse();
         assertThatThrownBy(() -> conDosSedes.registrar(2L, camara("ABC123", 0.95)))
