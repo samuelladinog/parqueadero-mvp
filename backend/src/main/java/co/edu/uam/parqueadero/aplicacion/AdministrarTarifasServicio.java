@@ -50,6 +50,11 @@ public class AdministrarTarifasServicio {
         FranjaTarifaria otraFranja = franja == FranjaTarifaria.DIURNA
                 ? FranjaTarifaria.NOCTURNA : FranjaTarifaria.DIURNA;
         var otra = repositorio.buscarActiva(sedeId, tipo, otraFranja);
+        // Las franjas del mismo tipo no se pueden cruzar: el ingreso no sabría qué tarifa aplicar (RN-04).
+        if (otra.isPresent() && seCruzan(actual, otra.get())) {
+            throw new TarifaInvalidaException("El horario se cruza con la tarifa " + otraFranja.name().toLowerCase()
+                    + " (" + otra.get().horaInicio() + " a " + otra.get().horaFin() + ")");
+        }
         if (otra.isPresent()) {
             BigDecimal dia = franja == FranjaTarifaria.DIURNA ? valor : otra.get().valor();
             BigDecimal noche = franja == FranjaTarifaria.NOCTURNA ? valor : otra.get().valor();
@@ -65,6 +70,11 @@ public class AdministrarTarifasServicio {
                 .map(Tarifa::id).orElse(null);
         return repositorio.guardar(new Tarifa(id, actual.sedeId(), tipo, franja,
                 actual.nombre(), actual.horaInicio(), actual.horaFin(), actual.valor(), true));
+    }
+
+    /** Dos franjas se cruzan si alguna empieza dentro de la otra (funciona también si pasan la medianoche). */
+    private static boolean seCruzan(Tarifa una, Tarifa otra) {
+        return una.aplicaEn(otra.horaInicio()) || otra.aplicaEn(una.horaInicio());
     }
 
     private static void validarSede(Long sedeId) {

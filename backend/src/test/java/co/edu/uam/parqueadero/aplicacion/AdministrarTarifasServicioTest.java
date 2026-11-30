@@ -32,6 +32,24 @@ class AdministrarTarifasServicioTest {
     }
 
     @Test
+    void rechazaFranjasQueSeCruzan() {
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
+
+        TarifaInvalidaException error = assertThrows(TarifaInvalidaException.class,
+                () -> servicio.configurar(1L, TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "Nocturna",
+                        LocalTime.of(17, 0), LocalTime.of(6, 0), new BigDecimal("8000")));
+        assertEquals("El horario se cruza con la tarifa diurna (06:00 a 18:00)", error.getMessage());
+        assertEquals(1, servicio.listar(1L).size());
+    }
+
+    @Test
+    void permiteFranjasContiguasQueCompartenElLimite() {
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "8000");
+        guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
+        assertEquals(2, servicio.listar(1L).size());
+    }
+
+    @Test
     void permiteCarroDiurno10000YNocturno8000() {
         guardar(TipoVehiculo.CARRO, FranjaTarifaria.DIURNA, "10000");
         Tarifa nocturna = guardar(TipoVehiculo.CARRO, FranjaTarifaria.NOCTURNA, "8000");
