@@ -65,9 +65,14 @@ export async function perfilActual() {
   if (!credenciales) return null
   try {
     return await peticion('/api/auth/yo')
-  } catch {
-    cerrarSesion()
-    return null
+  } catch (error) {
+    // Solo un 401 invalida la sesión. Un error temporal (503, red caída) conserva las credenciales
+    // y se propaga para que la interfaz ofrezca reintentar.
+    if (error instanceof ErrorApi && error.estado === 401) {
+      cerrarSesion()
+      return null
+    }
+    throw error
   }
 }
 

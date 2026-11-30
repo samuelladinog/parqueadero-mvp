@@ -18,14 +18,30 @@ export default function App() {
   const [cargando, setCargando] = useState(true)
   const [seccion, setSeccion] = useState('entrada')
 
-  useEffect(() => {
-    perfilActual().then((p) => {
-      setPerfil(p)
-      setCargando(false)
-    })
-  }, [])
+  const [sinConexion, setSinConexion] = useState(false)
+
+  function cargarPerfil() {
+    setCargando(true)
+    setSinConexion(false)
+    perfilActual()
+      .then(setPerfil)
+      .catch(() => setSinConexion(true))
+      .finally(() => setCargando(false))
+  }
+
+  useEffect(cargarPerfil, [])
 
   if (cargando) return <main className="centrado"><p className="secundario">Cargando…</p></main>
+  if (sinConexion) {
+    return (
+      <main className="centrado">
+        <div className="tarjeta formulario-sesion">
+          <p className="aviso aviso-error" role="alert">No se pudo conectar con el servidor. Tu sesión se conserva.</p>
+          <button className="boton-primario" onClick={cargarPerfil}>Reintentar</button>
+        </div>
+      </main>
+    )
+  }
   if (!perfil) return <InicioSesion alIniciar={setPerfil} />
 
   const visibles = SECCIONES.filter((s) => s.roles.includes(perfil.rol))
