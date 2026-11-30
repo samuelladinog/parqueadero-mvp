@@ -99,3 +99,65 @@ export const ingresos = {
       cuerpo: { placaLeida, placaConfirmada, confianza },
     }),
 }
+
+const rutaSalidas = (sedeId) => `/api/sedes/${sedeId}/salidas`
+
+/** Carril de salida (HU-09): responde { abre, motivo, placa, evento }. */
+export const salidas = {
+  desdeCamara: (placa, score, sedeId = SEDE_ID) =>
+    peticion(`${rutaSalidas(sedeId)}/camara`, { metodo: 'POST', cuerpo: { plate: placa, score } }),
+  manual: (placa, sedeId = SEDE_ID) =>
+    peticion(`${rutaSalidas(sedeId)}/manual`, { metodo: 'POST', cuerpo: { placa } }),
+  validada: (placaLeida, placaConfirmada, confianza, sedeId = SEDE_ID) =>
+    peticion(`${rutaSalidas(sedeId)}/validacion`, {
+      metodo: 'POST',
+      cuerpo: { placaLeida, placaConfirmada, confianza },
+    }),
+}
+
+/** Caja (HU-07 y HU-08). */
+export const caja = {
+  /**
+   * Cobro que atiende la caja: la deuda pendiente más reciente de cualquier día o, si no hay, el cobro de hoy.
+   * null (204) si la placa no debe nada ni tiene cobro hoy.
+   */
+  cobroPorAtender: (placa, sedeId = SEDE_ID) =>
+    peticion(`/api/sedes/${sedeId}/cobros/caja?placa=${encodeURIComponent(placa)}`),
+
+  /** Pago en efectivo idempotente: la misma clave nunca cobra dos veces. */
+  pagarEnEfectivo: (cobroId, claveIdempotencia, sedeId = SEDE_ID) =>
+    peticion(`/api/sedes/${sedeId}/cobros/${cobroId}/pago`, { metodo: 'POST', cuerpo: { claveIdempotencia } }),
+}
+
+/** Tarifas de la sede (HU-05, solo ADMIN). */
+export const tarifas = {
+  listar: (sedeId = SEDE_ID) => peticion(`/api/admin/sedes/${sedeId}/tarifas`),
+  configurar: (tipo, franja, datos, sedeId = SEDE_ID) =>
+    peticion(`/api/admin/sedes/${sedeId}/tarifas/${tipo}/${franja}`, { metodo: 'PUT', cuerpo: datos }),
+}
+
+function filtros(valores) {
+  const parametros = new URLSearchParams()
+  Object.entries(valores).forEach(([clave, valor]) => { if (valor) parametros.set(clave, valor) })
+  const texto = parametros.toString()
+  return texto ? `?${texto}` : ''
+}
+
+/** Consultas del administrador (HU-10): responden { mensaje, total, registros }. */
+export const consultas = {
+  eventos: (placa, fecha) => peticion(`/api/admin/eventos${filtros({ placa, fecha })}`),
+  cobros: (placa, fecha, estado) => peticion(`/api/admin/cobros${filtros({ placa, fecha, estado })}`),
+}
+
+/** Texto de error para mostrar al operador a partir de cualquier fallo de la API. */
+export function mensajeDeError(error, accion = 'hacer esta operación') {
+  if (error instanceof ErrorApi && error.estado === 403) return `Tu usuario no tiene permiso para ${accion}.`
+  if (error instanceof ErrorApi) return error.message
+  return 'No se pudo conectar con el servidor.'
+}
+
+const formatoPesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })
+const formatoFechaHora = new Intl.DateTimeFormat('es-CO', { dateStyle: 'short', timeStyle: 'short' })
+
+export const pesos = (valor) => formatoPesos.format(Number(valor))
+export const fechaHora = (texto) => (texto ? formatoFechaHora.format(new Date(texto)) : '—')
