@@ -53,6 +53,9 @@ public class ConfiguracionSeguridad {
                 .authorizeHttpRequests(reglas -> reglas
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
+                        // Documentación de la API: se puede leer sin sesión; probar un endpoint sigue pidiendo usuario
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**")
+                            .permitAll()
                         .requestMatchers("/api/admin", "/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/sedes/*/ingresos", "/api/sedes/*/ingresos/**")
                             .hasAnyRole("OPERADOR", "ADMIN")
