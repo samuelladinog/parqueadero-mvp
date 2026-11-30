@@ -1,5 +1,6 @@
 package co.edu.uam.parqueadero.infraestructura.seguridad;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatus;
@@ -64,12 +65,12 @@ public class ConfiguracionSeguridad {
                 )
                 .exceptionHandling(errores -> errores
                         .authenticationEntryPoint((peticion, respuesta, excepcion) ->
-                                respuestaProblema(respuesta, HttpStatus.UNAUTHORIZED, "No autenticado", "Credenciales invalidas o ausentes", json))
+                                respuestaProblema(peticion, respuesta, HttpStatus.UNAUTHORIZED, "No autenticado", "Credenciales invalidas o ausentes", json))
                         .accessDeniedHandler((peticion, respuesta, excepcion) ->
-                                respuestaProblema(respuesta, HttpStatus.FORBIDDEN, "Acceso denegado", "No tiene permisos para acceder a este recurso", json))
+                                respuestaProblema(peticion, respuesta, HttpStatus.FORBIDDEN, "Acceso denegado", "No tiene permisos para acceder a este recurso", json))
                 )
                 .httpBasic(basic -> basic.authenticationEntryPoint((peticion, respuesta, excepcion) ->
-                        respuestaProblema(respuesta, HttpStatus.UNAUTHORIZED, "No autenticado", "Credenciales invalidas o ausentes", json)))
+                        respuestaProblema(peticion, respuesta, HttpStatus.UNAUTHORIZED, "No autenticado", "Credenciales invalidas o ausentes", json)))
                 .build();
     }
 
@@ -79,14 +80,19 @@ public class ConfiguracionSeguridad {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*"));
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "X-Requested-With"));
         cors.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource origenes = new UrlBasedCorsConfigurationSource();
         origenes.registerCorsConfiguration("/**", cors);
         return origenes;
     }
 
-    private static void respuestaProblema(HttpServletResponse respuesta, HttpStatus estado,
+    /**
+     * El desafío {@code WWW-Authenticate: Basic} hace que el navegador abra su propia ventana de usuario y clave.
+     * Cuando la petición viene del frontend (cabecera {@code X-Requested-With: XMLHttpRequest}) se omite, para que
+     * la pantalla de inicio de sesión muestre el error. Los clientes como curl o Postman siguen recibiéndolo.
+     */
+    private static void respuestaProblema(HttpServletRequest peticion, HttpServletResponse respuesta, HttpStatus estado,
                                         String titulo, String detalle, ObjectMapper json)
             throws IOException {
         ProblemDetail problema = ProblemDetail.forStatusAndDetail(estado, detalle);
@@ -94,7 +100,7 @@ public class ConfiguracionSeguridad {
         respuesta.setStatus(estado.value());
         respuesta.setCharacterEncoding("UTF-8");
         respuesta.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        if (estado == HttpStatus.UNAUTHORIZED) {
+        if (estado == HttpStatus.UNAUTHORIZED && !"XMLHttpRequest".equals(peticion.getHeader("X-Requested-With"))) {
             respuesta.setHeader("WWW-Authenticate", "Basic realm=\"Parqueadero\"");
         }
         json.writeValue(respuesta.getOutputStream(), problema);
