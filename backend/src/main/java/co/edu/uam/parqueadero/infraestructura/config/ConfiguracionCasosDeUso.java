@@ -6,6 +6,7 @@ import co.edu.uam.parqueadero.aplicacion.ControlCupos;
 import co.edu.uam.parqueadero.aplicacion.RegistrarIngresoServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarPagoServicio;
 import co.edu.uam.parqueadero.aplicacion.RegistrarSalidaServicio;
+import co.edu.uam.parqueadero.dominio.puertos.BloqueoDePlaca;
 import co.edu.uam.parqueadero.dominio.puertos.ConsultaCobros;
 import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.RepositorioPagos;
@@ -49,9 +50,9 @@ public class ConfiguracionCasosDeUso {
                                                              RepositorioEventos eventos,
                                                              GenerarCobroServicio generarCobro,
                                                              Clock reloj, ControlCupos controlCupos,
-                                                             ConsultaEventos historial) {
+                                                             ConsultaEventos historial, BloqueoDePlaca bloqueo) {
         return new RegistrarIngresoServicio(clasificador, sedes, eventos, generarCobro, reloj, controlCupos,
-                historial);
+                historial, bloqueo);
     }
 
     @Bean
@@ -64,8 +65,9 @@ public class ConfiguracionCasosDeUso {
     public RegistrarSalidaServicio registrarSalidaServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes,
                                                            ConsultaCobros cobros, RepositorioEventos eventos,
                                                            ConsultaEventos historial, ControlCupos controlCupos,
-                                                           Clock reloj) {
-        return new RegistrarSalidaServicio(clasificador, sedes, cobros, eventos, historial, controlCupos, reloj);
+                                                           Clock reloj, BloqueoDePlaca bloqueo) {
+        return new RegistrarSalidaServicio(clasificador, sedes, cobros, eventos, historial, controlCupos, reloj,
+                bloqueo);
     }
 
     @Bean
