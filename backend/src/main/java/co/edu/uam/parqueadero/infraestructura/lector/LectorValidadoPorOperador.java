@@ -13,6 +13,13 @@ public class LectorValidadoPorOperador implements LectorPlacas {
     private final String placaConfirmada;
     private final double confianzaOriginal;
 
+    /**
+     * Crea el lector.
+     *
+     * @param placaLeida placa que leyó la cámara
+     * @param placaConfirmada placa que confirmó o corrigió el operador
+     * @param confianzaOriginal confianza original de la lectura (0 a 100)
+     */
     public LectorValidadoPorOperador(String placaLeida, String placaConfirmada, double confianzaOriginal) {
         this.placaLeida = placaLeida;
         this.placaConfirmada = placaConfirmada;

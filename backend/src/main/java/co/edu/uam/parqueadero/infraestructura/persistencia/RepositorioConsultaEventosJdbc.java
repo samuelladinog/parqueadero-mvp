@@ -10,12 +10,18 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Consulta de eventos con SQL parametrizado (JdbcTemplate): solo agrega los filtros que llegan. */
 @Repository
 public class RepositorioConsultaEventosJdbc
         implements RepositorioConsultaEventos {
 
     private final JdbcTemplate jdbc;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jdbc acceso JDBC
+     */
     public RepositorioConsultaEventosJdbc(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }

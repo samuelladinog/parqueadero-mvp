@@ -15,8 +15,13 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ConfiguracionOpenApi {
 
+    /** Crea la configuración; Spring la instancia al arrancar. */
+    public ConfiguracionOpenApi() {
+    }
+
     private static final String ESQUEMA = "httpBasic";
 
+    /** {@return descripción de la API con el esquema de seguridad HTTP Basic} */
     @Bean
     public OpenAPI documentacionApi() {
         return new OpenAPI()

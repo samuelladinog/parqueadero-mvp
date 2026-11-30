@@ -9,11 +9,17 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/** Implementa el puerto {@link RepositorioCupos} con Spring Data JPA. */
 @Repository
 public class AdaptadorRepositorioCupos implements RepositorioCupos {
 
     private final RepositorioCuposJpa jpaRepository;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jpaRepository repositorio Spring Data de cupos
+     */
     public AdaptadorRepositorioCupos(RepositorioCuposJpa jpaRepository) {
         this.jpaRepository = jpaRepository;
     }

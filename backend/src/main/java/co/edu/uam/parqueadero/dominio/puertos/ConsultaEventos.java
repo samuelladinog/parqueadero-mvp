@@ -11,6 +11,12 @@ import java.util.Optional;
  */
 public interface ConsultaEventos {
 
-    /** Último evento (ingreso o salida) de la placa en la sede, o vacío si nunca ha pasado por ella. */
+    /**
+     * Último evento (ingreso o salida) de la placa en la sede, o vacío si nunca ha pasado por ella.
+     *
+     * @param placa placa del vehículo
+     * @param sedeId identificador de la sede
+     * @return el último evento, o vacío
+     */
     Optional<EventoAcceso> ultimoEvento(Placa placa, Long sedeId);
 }

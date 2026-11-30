@@ -10,12 +10,18 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Consulta de cobros con SQL parametrizado (JdbcTemplate): solo agrega los filtros que llegan. */
 @Repository
 public class RepositorioConsultaCobrosJdbc
         implements RepositorioConsultaCobros {
 
     private final JdbcTemplate jdbc;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param jdbc acceso JDBC
+     */
     public RepositorioConsultaCobrosJdbc(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }

@@ -11,6 +11,11 @@ public class AdaptadorCamaraLpr implements LectorPlacas {
 
     private final ResultadoCamaraLpr resultado;
 
+    /**
+     * Crea el adaptador.
+     *
+     * @param resultado respuesta de la cámara en su propio formato (score de 0 a 1)
+     */
     public AdaptadorCamaraLpr(ResultadoCamaraLpr resultado) {
         this.resultado = resultado;
     }

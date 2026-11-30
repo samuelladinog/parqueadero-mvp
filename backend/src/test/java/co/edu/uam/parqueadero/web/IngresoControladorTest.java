@@ -35,6 +35,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** Pruebas del controlador de ingresos: formatos de entrada, códigos HTTP y errores en ProblemDetail. */
 @WebMvcTest(IngresoControlador.class)
 @WithMockUser
 class IngresoControladorTest {

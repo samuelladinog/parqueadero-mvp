@@ -12,6 +12,11 @@ public class UsuarioDetailsService implements UserDetailsService {
 
     private final UsuarioRepositorio repositorio;
 
+    /**
+     * Crea el servicio.
+     *
+     * @param repositorio repositorio de usuarios
+     */
     public UsuarioDetailsService(UsuarioRepositorio repositorio) {
         this.repositorio = repositorio;
     }

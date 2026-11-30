@@ -9,7 +9,18 @@ import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
  */
 public interface ReglaClasificacion {
 
+    /**
+     * Indica si la placa tiene el formato de este tipo de vehículo.
+     *
+     * @param placa placa normalizada
+     * @return {@code true} si la regla la reconoce
+     */
     boolean aplicaA(Placa placa);
 
+    /**
+     * Tipo de vehículo que reconoce esta regla.
+     *
+     * @return carro o moto
+     */
     TipoVehiculo tipo();
 }

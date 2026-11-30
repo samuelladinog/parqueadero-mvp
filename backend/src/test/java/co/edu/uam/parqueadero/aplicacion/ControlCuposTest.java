@@ -18,6 +18,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/** Pruebas unitarias de HU-04: asignación, liberación, "LLENO", cupos inactivos y cupos independientes por tipo y sede. */
 class ControlCuposTest {
 
     private ControlCupos controlCupos;
@@ -177,6 +178,7 @@ class ControlCuposTest {
         assertTrue(excepcion.getMessage().contains("999"));
     }
 
+    /** Repositorio de cupos en memoria para las pruebas. */
     private static class RepositorioEnMemoria
             implements RepositorioCupos {
 

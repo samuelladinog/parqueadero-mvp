@@ -23,10 +23,23 @@ public class PagoControlador {
 
     private final RegistrarPagoServicio registrarPago;
 
+    /**
+     * Crea el controlador.
+     *
+     * @param registrarPago caso de uso de pago
+     */
     public PagoControlador(RegistrarPagoServicio registrarPago) {
         this.registrarPago = registrarPago;
     }
 
+    /**
+     * Registra el pago en efectivo de un cobro.
+     *
+     * @param sedeId sede
+     * @param cobroId cobro a pagar
+     * @param solicitud clave de idempotencia (opcional)
+     * @return 201 si es un pago nuevo, 200 si el cobro ya estaba pagado
+     */
     @PostMapping
     public ResponseEntity<PagoRespuesta> pagar(@PathVariable Long sedeId, @PathVariable Long cobroId,
                                                @RequestBody(required = false) PagoSolicitud solicitud) {
@@ -36,12 +49,36 @@ public class PagoControlador {
         return ResponseEntity.status(resultado.nuevo() ? HttpStatus.CREATED : HttpStatus.OK).body(respuesta);
     }
 
+    /**
+     * Cuerpo opcional del pago.
+     *
+     * @param claveIdempotencia clave única del intento de pago
+     */
     public record PagoSolicitud(String claveIdempotencia) {
     }
 
+    /**
+     * Pago registrado.
+     *
+     * @param id identificador
+     * @param cobroId cobro pagado
+     * @param valor valor pagado
+     * @param medio medio de pago
+     * @param fechaPago momento del pago
+     * @param paseValidoHasta fin del pase (fin del día operativo)
+     * @param yaPagado si el cobro ya estaba pagado
+     * @param mensaje texto para la interfaz
+     */
     public record PagoRespuesta(Long id, Long cobroId, BigDecimal valor, String medio, LocalDateTime fechaPago,
                                 LocalDateTime paseValidoHasta, boolean yaPagado, String mensaje) {
 
+        /**
+         * Convierte el pago del dominio.
+         *
+         * @param pago pago del dominio
+         * @param yaPagado si el cobro ya estaba pagado
+         * @return la respuesta
+         */
         static PagoRespuesta desde(Pago pago, boolean yaPagado) {
             return new PagoRespuesta(pago.id(), pago.cobroId(), pago.valor(), pago.medio().name(), pago.fechaPago(),
                     pago.paseValidoHasta(), yaPagado,

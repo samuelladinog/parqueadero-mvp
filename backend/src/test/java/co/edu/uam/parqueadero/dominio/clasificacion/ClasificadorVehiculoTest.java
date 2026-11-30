@@ -13,6 +13,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias de HU-02: AAA123 es carro, AAA12A es moto y otros formatos se rechazan. */
 class ClasificadorVehiculoTest {
 
     private final ClasificadorVehiculo clasificador = ClasificadorVehiculo.conReglasColombianas();

@@ -6,6 +6,7 @@ import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
 
 import jakarta.persistence.*;
 
+/** Fila de la tabla {@code cupo}. */
 @Entity
 @Table(name = "cupo")
 public class CupoEntidad {
@@ -28,9 +29,15 @@ public class CupoEntidad {
     @Column(nullable = false, length = 20)
     private EstadoCupo estado;
 
+    /** Constructor requerido por JPA. */
     protected CupoEntidad() {
     }
 
+    /**
+     * Crea la fila a partir del cupo del dominio.
+     *
+     * @param cupo cupo del dominio
+     */
     public CupoEntidad(Cupo cupo) {
         this.id = cupo.getId();
         this.sedeId = cupo.getSedeId();
@@ -39,6 +46,7 @@ public class CupoEntidad {
         this.estado = cupo.getEstado();
     }
 
+    /** {@return el cupo del dominio} */
     public Cupo aDominio() {
         return new Cupo(
             id,

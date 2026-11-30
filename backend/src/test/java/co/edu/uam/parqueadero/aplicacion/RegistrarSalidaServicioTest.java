@@ -34,6 +34,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+/** Pruebas unitarias de HU-09: decisión de la barrera (RN-06) y liberación del cupo. */
 class RegistrarSalidaServicioTest {
 
     private static final Sede SEDE = new Sede(1L, "Sede centro", 85.0);

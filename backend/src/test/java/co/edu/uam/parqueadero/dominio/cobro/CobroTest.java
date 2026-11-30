@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias del cobro: día operativo y transiciones del patrón State. */
 class CobroTest {
 
     private static Cobro pendiente() {

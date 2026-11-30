@@ -25,6 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** Pruebas del controlador de salidas: la respuesta trae siempre si la barrera abre y por qué. */
 @WebMvcTest(SalidaControlador.class)
 @WithMockUser
 class SalidaControladorTest {

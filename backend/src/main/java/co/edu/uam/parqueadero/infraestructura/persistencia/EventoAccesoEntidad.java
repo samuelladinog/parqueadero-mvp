@@ -62,10 +62,17 @@ public class EventoAccesoEntidad {
     @Column(name = "fecha_hora", nullable = false)
     private LocalDateTime fechaHora;
 
+    /** Constructor requerido por JPA. */
     protected EventoAccesoEntidad() {
         // requerido por JPA
     }
 
+    /**
+     * Fila a partir de un evento del dominio.
+     *
+     * @param evento evento del dominio
+     * @return la fila
+     */
     static EventoAccesoEntidad desde(EventoAcceso evento) {
         EventoAccesoEntidad entidad = new EventoAccesoEntidad();
         entidad.id = evento.id();
@@ -82,6 +89,9 @@ public class EventoAccesoEntidad {
         return entidad;
     }
 
+    /**
+     * {@return el evento del dominio}
+     */
     EventoAcceso aDominio() {
         return new EventoAcceso(id, sedeId, Placa.de(placa), tipoVehiculo, tipo,
                 confianza.doubleValue(), lecturaManual, observacion, fechaHora, cupoId);

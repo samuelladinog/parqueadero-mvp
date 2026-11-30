@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
     named = "DB_URL",
     matches = ".+"
 )
+/** Prueba contra PostgreSQL de HU-04: dos ingresos simultáneos no pueden ocupar el mismo cupo. */
 class ControlCuposConcurrenciaTest {
 
     @Autowired

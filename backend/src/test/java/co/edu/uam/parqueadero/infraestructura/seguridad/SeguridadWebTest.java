@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/** Pruebas de seguridad de HU-06: autenticación HTTP Basic, permisos por rol y respuestas 401 y 403. */
 @WebMvcTest(controllers = AutenticacionControlador.class)
 @Import({ConfiguracionSeguridad.class, SeguridadWebTest.RutasPrueba.class})
 class SeguridadWebTest {
@@ -111,6 +112,7 @@ class SeguridadWebTest {
                 .andExpect(jsonPath("$.status").value(401));
     }
 
+    /** Rutas falsas para probar los permisos sin depender de los controladores reales. */
     @RestController
     static class RutasPrueba {
         @GetMapping("/api/sedes/1/ingresos/prueba")

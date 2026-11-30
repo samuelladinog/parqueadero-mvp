@@ -37,6 +37,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias del ingreso (HU-01, HU-02, HU-03, HU-04 y HU-07) con repositorios en memoria. */
 class RegistrarIngresoServicioTest {
 
     private static final ZoneId BOGOTA = ZoneId.of("America/Bogota");
@@ -231,6 +232,7 @@ class RegistrarIngresoServicioTest {
         return new AdaptadorCamaraLpr(new ResultadoCamaraLpr(placa, score));
     }
 
+    /** Repositorio de eventos en memoria que asigna ids consecutivos. */
     private static final class EventosEnMemoria implements RepositorioEventos {
         private final List<EventoAcceso> guardados = new ArrayList<>();
 

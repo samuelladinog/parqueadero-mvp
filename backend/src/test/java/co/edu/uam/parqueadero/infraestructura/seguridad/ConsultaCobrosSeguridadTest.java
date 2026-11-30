@@ -20,6 +20,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/** Pruebas de seguridad de HU-10: solo el administrador consulta cobros. */
 @WebMvcTest(controllers = ConsultaCobrosControlador.class)
 @Import(ConfiguracionSeguridad.class)
 class ConsultaCobrosSeguridadTest {

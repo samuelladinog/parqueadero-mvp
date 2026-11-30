@@ -14,6 +14,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/** Pruebas unitarias de HU-07: RN-01 (moto a $0), RN-04 (tarifa del primer ingreso) y RN-05 (un cobro por día). */
 class GenerarCobroServicioTest {
 
     private static final Long SEDE = 1L;

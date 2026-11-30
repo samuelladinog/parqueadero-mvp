@@ -9,8 +9,18 @@ import java.util.Optional;
  */
 public interface RepositorioCobros extends ConsultaCobros {
 
+    /**
+     * {@return el cobro, o vacío si no existe}
+     *
+     * @param id identificador del cobro
+     */
     Optional<Cobro> buscarPorId(Long id);
 
-    /** Crea el cobro o actualiza su estado; devuelve el cobro con su id. */
+    /**
+     * Crea el cobro o actualiza su estado; devuelve el cobro con su id.
+     *
+     * @param cobro cobro
+     * @return lo guardado, con su id
+     */
     Cobro guardar(Cobro cobro);
 }

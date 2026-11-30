@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
     named = "DB_URL",
     matches = ".+"
 )
+/** Pruebas contra PostgreSQL de HU-04: asignar y liberar cupos guarda el estado en la base de datos. */
 class ControlCuposIntegracionTest {
 
     @Autowired

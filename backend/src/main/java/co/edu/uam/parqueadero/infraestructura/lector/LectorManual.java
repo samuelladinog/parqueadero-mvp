@@ -10,6 +10,11 @@ public class LectorManual implements LectorPlacas {
 
     private final String placaDigitada;
 
+    /**
+     * Crea el lector.
+     *
+     * @param placaDigitada placa que escribió el operador
+     */
     public LectorManual(String placaDigitada) {
         this.placaDigitada = placaDigitada;
     }
