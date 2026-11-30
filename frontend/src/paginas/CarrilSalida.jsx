@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { ErrorApi, fechaHora, mensajeDeError, salidas } from '../api/cliente'
+import CamaraPlacas from '../componentes/CamaraPlacas'
 
 const MODOS = [
+  { id: 'real', titulo: 'Cámara real' },
   { id: 'camara', titulo: 'Cámara (simulador)' },
   { id: 'manual', titulo: 'Digitación manual' },
 ]
@@ -74,6 +76,10 @@ export default function CarrilSalida() {
     else ejecutar(() => salidas.manual(placa))
   }
 
+  function leerConCamara({ placa: leida, confianza: lecturaConfianza }) {
+    ejecutar(() => salidas.desdeCamara(leida, lecturaConfianza / 100))
+  }
+
   function validar(evento) {
     evento.preventDefault()
     ejecutar(() => salidas.validada(dudosa.placaLeida, dudosa.placaConfirmada, dudosa.confianza))
@@ -94,7 +100,11 @@ export default function CarrilSalida() {
           ))}
         </div>
 
-        {!dudosa && (
+        {!dudosa && modo === 'real' && (
+          <CamaraPlacas onLectura={leerConCamara} ocupado={enviando} accion="leer en la salida" />
+        )}
+
+        {!dudosa && modo !== 'real' && (
           <form className="formulario" onSubmit={leer}>
             <label>
               Placa {modo === 'camara' ? 'leída por la cámara' : 'digitada'}

@@ -190,3 +190,30 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .barrera-brazo { transition: none; }
 }
+
+/* Cámara real del carril (HU-11) */
+.camara { display: grid; gap: 12px; margin-top: 12px; }
+.camara-visor {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #111827;
+  border-radius: 8px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.camara-visor video { width: 100%; height: 100%; object-fit: cover; }
+.camara-apagada { background: var(--fondo); border: 1px dashed var(--borde); }
+.camara-apagada video { display: none; }
+.camara-apagada p { padding: 0 16px; text-align: center; }
+.camara-guia {
+  position: absolute;
+  inset: 30% 20%;
+  border: 3px dashed rgba(255, 214, 0, 0.9);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.boton-archivo { display: inline-flex; align-items: center; cursor: pointer; font-size: 1rem; }
+.camara-resultado { display: grid; gap: 8px; }
+.camara-resultado img { max-width: 100%; max-height: 140px; object-fit: contain; border: 1px solid var(--borde); border-radius: 6px; background: #fff; }
+.camara-resultado p { margin: 0; }
