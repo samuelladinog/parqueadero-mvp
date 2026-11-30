@@ -18,6 +18,8 @@ import java.util.Optional;
  *     <li>El cobro pasa de PENDIENTE a PAGADO; el estado (patrón State) rechaza pagar un cobro anulado o vencido.</li>
  *     <li>Idempotente: repetir la solicitud (misma clave) o pagar un cobro ya pagado devuelve el pago existente.</li>
  *     <li>RN-03: el pago deja un pase vigente hasta el fin del día operativo.</li>
+ *     <li>Concurrencia: el cobro se bloquea al leerlo, así que dos pagos simultáneos se atienden en orden y el
+ *         segundo recibe el pago del primero, sin error.</li>
  * </ul>
  */
 public class RegistrarPagoServicio {
@@ -38,6 +40,12 @@ public class RegistrarPagoServicio {
         String clave = claveIdempotencia == null || claveIdempotencia.isBlank()
                 ? Pago.claveParaCobro(cobroId) : claveIdempotencia.trim();
 
+        // Primero el cobro, bloqueado y de esta sede: así ningún recibo se entrega a otra sede y los pagos
+        // simultáneos del mismo cobro esperan su turno.
+        Cobro cobro = cobros.bloquearPorId(cobroId)
+                .filter(c -> c.sedeId().equals(sedeId))
+                .orElseThrow(() -> new CobroNoEncontradoException(cobroId));
+
         Optional<Pago> mismaSolicitud = pagos.buscarPorClave(clave);
         if (mismaSolicitud.isPresent()) {
             // La misma clave solo repite la MISMA operación; con otro cobro es un error del cliente.
@@ -46,10 +54,6 @@ public class RegistrarPagoServicio {
             }
             return new Resultado(mismaSolicitud.get(), false);
         }
-
-        Cobro cobro = cobros.buscarPorId(cobroId)
-                .filter(c -> c.sedeId().equals(sedeId))
-                .orElseThrow(() -> new CobroNoEncontradoException(cobroId));
 
         Optional<Pago> yaPagado = pagos.buscarPorCobro(cobroId);
         if (yaPagado.isPresent()) {

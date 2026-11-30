@@ -28,6 +28,11 @@ class CobrosEnMemoria implements RepositorioCobros {
     }
 
     @Override
+    public Optional<Cobro> bloquearPorId(Long id) {
+        return buscarPorId(id);
+    }
+
+    @Override
     public Cobro guardar(Cobro cobro) {
         if (cobro.id() != null) {
             guardados.removeIf(c -> c.id().equals(cobro.id()));

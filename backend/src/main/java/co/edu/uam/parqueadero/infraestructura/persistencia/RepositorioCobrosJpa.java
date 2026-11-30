@@ -32,6 +32,11 @@ public class RepositorioCobrosJpa implements RepositorioCobros {
     }
 
     @Override
+    public Optional<Cobro> bloquearPorId(Long id) {
+        return jpa.bloquearPorId(id).map(CobroEntidad::aDominio);
+    }
+
+    @Override
     public Cobro guardar(Cobro cobro) {
         CobroEntidad entidad = cobro.id() == null
                 ? CobroEntidad.nueva(cobro)

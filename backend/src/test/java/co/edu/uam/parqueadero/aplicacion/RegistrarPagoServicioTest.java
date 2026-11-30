@@ -65,6 +65,16 @@ class RegistrarPagoServicioTest {
     }
 
     @Test
+    @DisplayName("Error: una clave válida usada desde otra sede no devuelve el recibo")
+    void claveDesdeOtraSedeNoDevuelveElRecibo() {
+        Cobro cobro = cobroPendiente();
+        servicio.pagarEnEfectivo(SEDE, cobro.id(), "caja-1-0001");
+
+        assertThatThrownBy(() -> servicio.pagarEnEfectivo(2L, cobro.id(), "caja-1-0001"))
+                .isInstanceOf(CobroNoEncontradoException.class);
+    }
+
+    @Test
     @DisplayName("Idempotente: repetir la misma solicitud no crea un segundo pago")
     void mismaClaveNoDuplica() {
         Cobro cobro = cobroPendiente();
