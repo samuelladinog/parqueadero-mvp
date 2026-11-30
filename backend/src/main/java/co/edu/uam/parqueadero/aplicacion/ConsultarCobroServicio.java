@@ -38,4 +38,19 @@ public class ConsultarCobroServicio {
     public Optional<Cobro> delDia(Long sedeId, String placa) {
         return cobros.buscar(Placa.de(placa), sedeId, DiaOperativo.de(LocalDateTime.now(reloj)));
     }
+
+    /**
+     * Cobro que la caja debe atender: la deuda PENDIENTE más reciente de la placa, de cualquier día (un carro que
+     * pasó la noche), o si no debe nada, el cobro del día. Es el mismo criterio con el que la barrera decide (RN-06),
+     * así la caja nunca dice "puede salir" a un vehículo que la barrera va a detener.
+     *
+     * @param sedeId identificador de la sede
+     * @param placa placa tal como la escribe el operador; se normaliza
+     * @return el cobro por atender, o vacío si no tiene deudas ni cobro hoy
+     */
+    public Optional<Cobro> paraCaja(Long sedeId, String placa) {
+        Placa normalizada = Placa.de(placa);
+        return cobros.buscarPendienteMasReciente(normalizada, sedeId)
+                .or(() -> cobros.buscar(normalizada, sedeId, DiaOperativo.de(LocalDateTime.now(reloj))));
+    }
 }

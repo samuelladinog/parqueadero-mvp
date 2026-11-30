@@ -46,6 +46,20 @@ public class CobroControlador {
     }
 
     /**
+     * Cobro que atiende la caja: la deuda pendiente más reciente (de cualquier día) o, si no hay, el cobro de hoy.
+     *
+     * @param sedeId sede
+     * @param placa placa
+     * @return 200 con el cobro, o 204 si la placa no debe nada ni tiene cobro hoy
+     */
+    @GetMapping("/caja")
+    public ResponseEntity<CobroRespuesta> paraCaja(@PathVariable Long sedeId, @RequestParam String placa) {
+        return consultarCobro.paraCaja(sedeId, placa)
+                .map(cobro -> ResponseEntity.ok(CobroRespuesta.desde(cobro)))
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /**
      * Cobro que ve la caja.
      *
      * @param id identificador

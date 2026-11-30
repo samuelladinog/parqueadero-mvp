@@ -11,6 +11,7 @@ import co.edu.uam.parqueadero.dominio.modelo.Placa;
 import co.edu.uam.parqueadero.dominio.modelo.Sede;
 import co.edu.uam.parqueadero.dominio.modelo.TipoVehiculo;
 import co.edu.uam.parqueadero.dominio.modelo.TipoEvento;
+import co.edu.uam.parqueadero.dominio.puertos.BloqueoDePlaca;
 import co.edu.uam.parqueadero.dominio.puertos.ConsultaCobros;
 import co.edu.uam.parqueadero.dominio.puertos.ConsultaEventos;
 import co.edu.uam.parqueadero.dominio.puertos.LectorPlacas;
@@ -41,6 +42,7 @@ public class RegistrarSalidaServicio {
     private final RepositorioEventos eventos;
     private final ConsultaEventos historial;
     private final ControlCupos controlCupos;
+    private final BloqueoDePlaca bloqueo;
     private final Clock reloj;
 
     /**
@@ -53,10 +55,11 @@ public class RegistrarSalidaServicio {
      * @param historial lectura de eventos para saber qué cupo ocupa el vehículo
      * @param controlCupos control de cupos
      * @param reloj reloj de la operación
+     * @param bloqueo bloqueo por placa que ordena las lecturas simultáneas del mismo vehículo
      */
     public RegistrarSalidaServicio(ClasificadorVehiculo clasificador, RepositorioSedes sedes, ConsultaCobros cobros,
                                    RepositorioEventos eventos, ConsultaEventos historial, ControlCupos controlCupos,
-                                   Clock reloj) {
+                                   Clock reloj, BloqueoDePlaca bloqueo) {
         this.clasificador = clasificador;
         this.sedes = sedes;
         this.cobros = cobros;
@@ -64,6 +67,7 @@ public class RegistrarSalidaServicio {
         this.historial = historial;
         this.controlCupos = controlCupos;
         this.reloj = reloj;
+        this.bloqueo = bloqueo;
     }
 
     /**
@@ -84,6 +88,7 @@ public class RegistrarSalidaServicio {
             throw new LecturaDudosaException(placa, lectura.confianza(), sede.umbralConfianza());
         }
 
+        bloqueo.bloquear(sede.id(), placa);
         LocalDateTime ahora = LocalDateTime.now(reloj);
         DecisionBarrera decision = DecisionBarrera.para(
                 cobros.buscarPendienteMasReciente(placa, sede.id()),

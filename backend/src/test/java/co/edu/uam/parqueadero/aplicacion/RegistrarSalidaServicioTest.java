@@ -57,7 +57,8 @@ class RegistrarSalidaServicioTest {
     private final RepositorioSedes sedes = id -> id.equals(SEDE.id()) ? Optional.of(SEDE) : Optional.empty();
 
     private final RegistrarSalidaServicio salida = new RegistrarSalidaServicio(
-            ClasificadorVehiculo.conReglasColombianas(), sedes, cobros, repoEventos, historial, controlCupos, RELOJ);
+            ClasificadorVehiculo.conReglasColombianas(), sedes, cobros, repoEventos, historial, controlCupos, RELOJ,
+            (sedeId, placa) -> { });
     private final RegistrarPagoServicio caja = new RegistrarPagoServicio(cobros, pagos, RELOJ);
 
     private Cobro cobroPendiente(String placa, LocalDateTime ingreso) {
