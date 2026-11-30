@@ -1,5 +1,6 @@
 package co.edu.uam.parqueadero.web;
 
+import co.edu.uam.parqueadero.dominio.excepciones.ClaveIdempotenciaEnUsoException;
 import co.edu.uam.parqueadero.dominio.excepciones.CobroNoEncontradoException;
 import co.edu.uam.parqueadero.dominio.excepciones.ExcepcionDeDominio;
 import co.edu.uam.parqueadero.dominio.excepciones.LecturaDudosaException;
@@ -18,6 +19,12 @@ public class ManejadorErrores {
     @ExceptionHandler(SedeNoEncontradaException.class)
     public ProblemDetail sedeNoEncontrada(SedeNoEncontradaException e) {
         return problema(HttpStatus.NOT_FOUND, "Sede no encontrada", e);
+    }
+
+    /** 409: la clave de idempotencia pertenece a otro pago; el cliente debe generar una clave nueva. */
+    @ExceptionHandler(ClaveIdempotenciaEnUsoException.class)
+    public ProblemDetail claveEnUso(ClaveIdempotenciaEnUsoException e) {
+        return problema(HttpStatus.CONFLICT, "Clave de idempotencia en uso", e);
     }
 
     @ExceptionHandler(CobroNoEncontradoException.class)
