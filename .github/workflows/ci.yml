@@ -58,3 +58,34 @@ jobs:
 
       - name: Verificar la documentacion del codigo (Javadoc)
         run: ./mvnw -q javadoc:javadoc
+
+  pruebas-frontend:
+    name: Frontend / Node 22
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Descargar codigo del pull request
+        uses: actions/checkout@v4
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar el estilo del codigo (ESLint)
+        run: npm run lint
+
+      - name: Ejecutar las pruebas del lector de placas
+        run: npm test
+
+      - name: Compilar el frontend
+        run: npm run build
