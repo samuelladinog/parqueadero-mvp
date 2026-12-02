@@ -1,93 +1,94 @@
 # Sprint 1 – Un vehículo entra
 
-**Periodo de referencia:** 26 y 27 de noviembre de 2026.
-**Scrum Master:** Juan Gómez · **Product Owner:** Samuel Ladino · **Desarrollo:** Miguel Castrillón. Los tres participan en el desarrollo.
-**Backlog comprometido:** HU-01 a HU-06, 27 puntos.
-**Corte del informe:** noche del 27 de noviembre, según el estado verificable de GitHub.
-**Nota:** Samuel indicó que el Sprint 1 está cerrado. Los acuerdos de la reunión de review y retrospectiva aún deben ser confirmados por el equipo; no se presentan como reuniones realizadas.
+**Periodo de la iteración en GitHub Projects:** del 26 al 28 de noviembre de 2026.
+
+**Scrum Master:** Juan Gómez · **Product Owner:** Samuel Ladino · **Desarrollo:** Miguel Castrillón. Los tres integrantes participan en el desarrollo.
+
+**Backlog comprometido:** HU-01 a HU-06, **27 puntos**.
+
+**Corte de resultados:** cierre del 28 de noviembre de 2026. Los cambios integrados el 29 se documentan como trabajo finalizado fuera del Sprint 1.
+**Nota Scrum:** la validación de asistentes, decisiones y acuerdos de la review y la retrospectiva debe realizarla el equipo; las propuestas de este documento no sustituyen ceremonias efectivamente realizadas.
 
 ## Objetivo del sprint
 
-Conseguir el flujo de ingreso de un vehículo: identificar y clasificar su placa, resolver lecturas dudosas, consultar cupos y contar con tarifas configurables, restringiendo las operaciones según los roles ADMIN y OPERADOR.
+Conseguir el flujo de ingreso de un vehículo: identificar y clasificar la placa, resolver lecturas dudosas, comprobar los cupos disponibles por tipo, configurar tarifas y restringir las operaciones según los roles ADMIN y OPERADOR.
 
-## Backlog y resultado del sprint
+## Backlog y resultados al 28 de noviembre
 
-| Historia | Responsable | Puntos | Evidencia | Estado al cierre consultado |
+| Historia | Responsable | Puntos | PR | Estado al finalizar Sprint 1 |
 |---|---|---:|---|---|
-| HU-01 – Registro de ingreso por placa | Samuel | 5 | PR #17 | PR abierto; no integrado |
-| HU-02 – Clasificación carro/moto | Samuel | 8 | PR #16 | **Integrado a `develop`** el 26/11 |
-| HU-03 – Lectura manual por baja confianza | Samuel | 3 | PR #19 | PR en borrador; no integrado |
-| HU-04 – Control de cupos | Miguel | 5 | PR #20 | PR en borrador; no integrado |
-| HU-05 – Administración de tarifas | Juan | 3 | PR #22 | PR en borrador; 32 pruebas locales y CI correctos; no integrado |
-| HU-06 – Acceso por roles | Juan | 3 | PR #21 | PR en borrador; 37 pruebas locales y CI correctos; ajustes de revisión subidos; no integrado |
-| **Total** | | **27** | | **8 puntos integrados; 19 pendientes** |
+| HU-01 – Registro de ingreso por placa | Samuel | 5 | #17 | **Integrada a `develop` el 28/11** |
+| HU-02 – Clasificación carro/moto | Samuel | 8 | #16 | **Integrada a `develop` el 26/11** |
+| HU-03 – Lectura manual por baja confianza | Samuel | 3 | #19 | No integrada al 28/11; integrada el 29/11 |
+| HU-04 – Control de cupos | Miguel | 5 | #20 | No integrada al 28/11; integrada el 29/11 |
+| HU-05 – Administración de tarifas | Juan | 3 | #22 | No integrada al 28/11; integrada el 29/11 |
+| HU-06 – Acceso por roles | Juan | 3 | #21 | No integrada al 28/11; integrada el 29/11 |
+| **Total del sprint** | | **27** | | **13 puntos integrados; 14 pendientes al cierre** |
 
-El criterio para contar puntos terminados en este informe es **historia integrada en `develop`**, no simplemente un PR abierto ni un CI correcto. Esta distinción permite que el burndown refleje trabajo entregado y no solo código desarrollado.
+**Criterio de terminado para el burndown:** solo se suman los puntos de historias cuyo PR se integró en `develop` dentro del periodo de la iteración. Una historia con código listo, CI verde o PR abierto no se computa como terminada hasta integrarse. Así, HU-03, HU-04, HU-05 y HU-06 se consideran **trabajo del Sprint 1 finalizado después de su cierre**, aunque posteriormente hayan quedado integradas al producto.
 
-## Evidencias del avance
+## Evidencias y avances
 
-- **HU-02:** se integraron `Placa`, `TipoVehiculo` y las reglas de clasificación; el PR #16 tiene pruebas automatizadas.
-- **HU-01:** el PR #17 propone los endpoints de ingreso y su persistencia, pero sigue pendiente de aprobación e integración.
-- **HU-03:** el PR #19 propone la validación de lecturas dudosas y depende de HU-01.
-- **HU-04:** el PR #20 propone el control de cupos; Miguel debe terminar de verificar su integración.
-- **HU-05:** el PR #22 incluye el modelo de tarifas, API REST, persistencia JPA y validaciones (RN-01 y RN-02). Tiene 32 pruebas locales aprobadas y GitHub Actions en verde. Falta revisar la integración con PostgreSQL, HU-04, HU-06 y la generación del cobro.
-- **HU-06:** el PR #21 incluye HTTP Basic sin sesión, BCrypt, permisos ADMIN/OPERADOR y `GET /api/auth/yo`. Los errores 401/403 se unificaron con `ProblemDetail` y se renombró `AutenticacionControlador`, según la revisión de Samuel. Tiene 37 pruebas locales aprobadas y CI en verde. Falta probar usuarios reales con V2.
-- **Datos iniciales V2:** Samuel se encargará de la migración con sede, usuarios, tarifas y cupos cuando se integren HU-01 y HU-06. No se creará una V2 paralela.
+- **HU-02 (8 pts):** clasificación de placas de carro y moto con reglas intercambiables; PR #16 integrado el 26/11.
+- **HU-01 (5 pts):** caso de uso y API de ingreso por placa con persistencia; PR #17 integrado el 28/11.
+- **HU-03 (3 pts):** validación de lectura dudosa y corrección manual; PR #19 integrado el 29/11, fuera del periodo.
+- **HU-04 (5 pts):** disponibilidad, ocupación y liberación de cupos por tipo de vehículo; PR #20 integrado el 29/11, fuera del periodo.
+- **HU-05 (3 pts):** tarifas diurna/nocturna, excepciones de dominio y búsqueda por hora —incluido cruce de medianoche—; PR #22 integrado el 29/11, fuera del periodo. Requiere verificar la coordinación con cupos para la configuración administrativa de capacidad.
+- **HU-06 (3 pts):** autenticación HTTP Basic, contraseñas BCrypt y roles ADMIN/OPERADOR; PR #21 integrado el 29/11, fuera del periodo.
+- **Datos iniciales:** la migración V2, gestionada por Samuel en el PR #24, se integró después del Sprint 1 y no se contabiliza en los puntos de esta iteración.
 
-## Burndown (puntos pendientes)
+## Burndown – puntos pendientes
 
-| Corte | Puntos al inicio | Puntos terminados acumulados | Puntos pendientes |
+| Corte | Puntos comprometidos | Puntos terminados acumulados | Puntos pendientes |
 |---|---:|---:|---:|
 | 26/11, inicio | 27 | 0 | 27 |
 | 26/11, cierre | 27 | 8 (HU-02) | 19 |
 | 27/11, cierre | 27 | 8 | 19 |
+| 28/11, cierre | 27 | 13 (HU-02 y HU-01) | **14** |
 
 ![Burndown del Sprint 1](../evidencias/burndown-sprint-1.png)
 
-**Método:** se restan del total comprometido los puntos de historias integradas al final de cada fecha. La línea ideal es una referencia visual; la línea real se obtuvo de los PR y su estado de merge. El gráfico no demuestra que se hayan realizado las ceremonias Scrum.
+**Método:** se descuentan los puntos de historias fusionadas en `develop` hasta el cierre de cada fecha. La línea ideal es una referencia de reducción uniforme; la línea real utiliza las integraciones verificables de los PR. Las historias integradas el 29/11 no modifican retrospectivamente el cierre del 28/11.
 
+## Evidencia de GitHub Projects Insights
 
-**Evidencia de GitHub Projects Insights:** se configuró una gráfica personalizada llamada "Sprint 1 - Seguimiento de puntos", filtrada por las seis historias del Sprint 1 y utilizando la suma del campo `Estimacion (pts)`. Para el periodo del 26 al 27 de noviembre, la gráfica muestra 8 puntos completados y 19 pendientes.
+Se configuró en el tablero del equipo una gráfica **«Sprint 1 - Seguimiento de puntos»**, filtrada por las seis historias de la iteración y por la suma de `Estimacion (pts)`. La captura corresponde al periodo **26–28 de noviembre de 2026**. El seguimiento al cierre corresponde a **13 puntos completados y 14 pendientes**. La gráfica de Insights muestra puntos abiertos y completados; el gráfico anterior es el burndown de pendientes elaborado a partir de las fechas de merge.
 
 ![Seguimiento del Sprint 1 en GitHub Projects Insights](../evidencias/insights-sprint-1.png)
 
-Esta gráfica corresponde al seguimiento histórico del tablero. El burndown de puntos pendientes se presenta por separado en la sección anterior.
-
+**Verificación de la captura:** GitHub Projects Insights muestra seis historias con el filtro `sprint:"Sprint 1" is:issue`, la ventana 26–28/11 y, al cierre, 13 puntos completados frente a 14 pendientes.
 
 ## Sprint review – balance del cierre
 
-**Resultado verificable:** HU-02 quedó integrada y las demás HU se encontraban en revisión. El objetivo completo del ingreso no se puede considerar demostrado de punta a punta sobre `develop` mientras HU-01, HU-03, HU-04, HU-05 y HU-06 sigan abiertas.
+**Resultado verificable:** HU-01 y HU-02 quedaron integradas dentro del Sprint 1. Las cuatro restantes se completaron después del periodo y se reflejan como pendientes al cierre; el flujo completo del ingreso no estaba integrado en `develop` durante el sprint. Las integraciones posteriores permitirán una demostración conjunta del sistema.
 
-**Dependencias principales:** aprobación e integración de HU-01 y HU-06 para habilitar la operación y la V2; integración de cupos y tarifas para que Miguel pueda enlazar HU-07 (generación del cobro).
+**Aspectos para validar en la reunión con el equipo:** fecha, asistentes, funcionalidades realmente demostradas, comentarios del Product Owner, aceptación de historias, alcance trasladado a la siguiente iteración y acuerdos finales.
 
-**Pendiente de completar tras la reunión real:** fecha, asistentes, funciones demostradas, retroalimentación de Samuel como Product Owner y decisión de aceptación o arrastre de cada historia.
-
-## Retrospectiva – insumos propuestos para validar con el equipo
+## Retrospectiva – insumos para confirmar con el equipo
 
 ### Qué salió bien
 
-- GitFlow y las revisiones por Pull Request ayudaron a mantener aislados los cambios de cada integrante.
-- GitHub Actions permitió detectar fallos antes de solicitar la integración.
-- La revisión de HU-06 permitió unificar el nombre del controlador y el formato `ProblemDetail` para el frontend.
+- La clasificación de vehículos y el ingreso por placa pudieron integrarse durante la iteración.
+- Los PR permitieron revisar código y automatizar verificaciones mediante GitHub Actions.
+- La separación en ramas evitó integrar cambios incompletos directamente en `develop`.
 
-### Qué debemos mejorar
+### Qué se debe mejorar
 
-- El alcance de 27 puntos resultó difícil de integrar en un sprint de dos días.
-- Varias historias dependen de otras y abrieron PR sin poder demostrar todavía el flujo completo.
-- Debemos coordinar antes los contratos entre ingreso, roles, cupos, tarifas y cobros.
+- Se comprometieron 27 puntos para un periodo de tres días y solo 13 quedaron integrados antes del cierre.
+- Hubo dependencias entre ingreso, control de cupos, roles, tarifas y cobros que retrasaron la integración conjunta.
+- Los contratos entre capas y equipos deben acordarse antes de implementar historias dependientes.
 
-### Acciones propuestas para el Sprint 2
+### Acciones propuestas
 
-1. Priorizar las revisiones de HU-01 y HU-06 y luego confirmar la migración V2 con Samuel.
-2. Integrar HU-05 con los cupos de HU-04 sin duplicar lógica y compartir su contrato con Miguel.
-3. Planear en orden los casos de uso de generación de cobro (HU-07), pago (HU-08) y salida (HU-09).
-4. Ejecutar pruebas conjuntas sobre PostgreSQL y guardar capturas reales para la demostración.
-5. Actualizar los estados del tablero y el burndown después de cada integración.
+1. Priorizar el cierre e integración de HU-03, HU-04, HU-05 y HU-06 antes de conectar cobros y salidas.
+2. Comprobar los contratos compartidos mediante pruebas de integración con PostgreSQL.
+3. Mantener los puntos y fechas del tablero alineados con los estados reales de los PR.
+4. Guardar capturas reales y resultados de pruebas de cada flujo mostrado al docente.
 
-**Aclaración:** estos son hallazgos derivados del trabajo y propuestas para la conversación del equipo. Se deben ajustar con lo que Samuel y Miguel efectivamente acuerden en la review y retrospectiva.
+**Aclaración:** estos son insumos propuestos. No se afirman acuerdos ni ceremonias que el equipo no haya confirmado.
 
 ## Transición al Sprint 2
 
-El backlog inicial del Sprint 2 reúne HU-07 (5 puntos), HU-08 (3), HU-09 (3) y HU-10 (3): **14 puntos**. Hay además **19 puntos del Sprint 1 todavía no integrados** a este corte. Samuel, como Product Owner, debe decidir qué trabajo pendiente se arrastra y con qué prioridad, sin marcarlo retrospectivamente como terminado.
+El Sprint 2 está configurado en el tablero del **29 al 30 de noviembre de 2026**. Su backlog inicial incluye HU-07 (5 puntos), HU-08 (3), HU-09 (3) y HU-10 (3): **14 puntos**. Además, al cierre del Sprint 1 quedaron **14 puntos pendientes** de HU-03, HU-04, HU-05 y HU-06. La integración de estas últimas se realizó el 29/11, fuera del Sprint 1; su seguimiento en el Sprint 2 debe conservar esa trazabilidad.
 
-**Pendientes de documentación Scrum:** registrar asistentes y acuerdos reales de la review/retro; actualizar la tabla de iteraciones una vez se acuerde el alcance del Sprint 2.
+**Pendientes documentales:** confirmar la review y retrospectiva con asistentes y acuerdos reales, y completar la tabla de iteraciones con el cierre del Sprint 2.
